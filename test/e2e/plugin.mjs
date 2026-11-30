@@ -38,8 +38,18 @@ const RENDER =
   process.env.BDB_RENDER ??
   [join(REPO, '..', 'build-core', 'bdb_render'), join(REPO, 'plugin', 'build', 'bdb_render'), join(REPO, 'plugin', 'build', 'Release', 'bdb_render.exe')].find(existsSync);
 // Export trims the tail where it falls below -80 dB. A filter's ringing can cross that
-// line a few milliseconds apart in the two engines, so the lengths may differ by up to 20 ms.
+// line a few milliseconds apart in the two engines, so the lengths may differ by up to 20 ms,
+// or more where the longer one's extra tail stays quiet (below -70 dBFS): the app's own
+// exports of a slowly ringing filter (vowels) differ by over 500 frames from run to run.
 const TAIL_FRAMES = 882;
+const QUIET_TAIL = 10 ** (-70 / 20);
+function tailsAgree(a, b) {
+  const [short, long] = a[0].length <= b[0].length ? [a, b] : [b, a];
+  if (long[0].length - short[0].length <= TAIL_FRAMES) return true;
+  let peak = 0;
+  for (const ch of long) for (let i = short[0].length; i < ch.length; i++) peak = Math.max(peak, Math.abs(ch[i]));
+  return peak < QUIET_TAIL;
+}
 const HOST =
   process.env.BDB_HOST_TEST ??
   [
@@ -292,15 +302,30 @@ export async function run(t, { limitDb = Number(process.env.BDB_PARITY_DB ?? -50
       const info = JSON.parse(out.stdout.trim().split('\n').at(-1));
       const appCh = got.ch.map(fromBase64);
       const plugCh = readFloatWav(`${file}.wav`);
-      return { db: residualDb(appCh, plugCh), events: [got.events, info.events], frames: [appCh[0].length, plugCh[0].length] };
+      return { db: residualDb(appCh, plugCh), events: [got.events, info.events], frames: [appCh[0].length, plugCh[0].length], tails: tailsAgree(appCh, plugCh), appCh };
     };
     const only = process.env.BDB_PARITY_ONLY;
+    const appRepeatDb = async (patch, first) => {
+      const ch = await win.evaluate(async (patch) => {
+        const { renderPattern } = window.__bdb;
+        const p = structuredClone(window.__parityBase);
+        for (const [i, s] of Object.entries(patch)) {
+          if (i === 'project') Object.assign(p, s);
+          else p.tracks[i].sound = { ...p.tracks[i].sound, ...s };
+        }
+        const r = await renderPattern(p, { patternId: p.currentPatternId, bars: 2, missingSamples: new Set() });
+        return [0, 1].map((c) => window.__b64(r.buffer.getChannelData(c)));
+      }, patch);
+      return residualDb(first, ch.map(fromBase64));
+    };
 
     for (const [name, patch] of CASES) {
       if (only && !new RegExp(only).test(name)) continue;
       const r = await runCase(name, patch);
-      const ok = !r.error && r.events[0] === r.events[1] && Math.abs(r.frames[0] - r.frames[1]) <= TAIL_FRAMES && r.db < limitDb;
-      t.check(`sounds like the app: ${name}`, ok, r.error ?? `${r.db.toFixed(1)} dB, events ${r.events.join('/')}, frames ${r.frames.join('/')}`);
+      const ok = !r.error && r.events[0] === r.events[1] && r.tails && r.db < limitDb;
+      // On a failure, how far the app's own export of the same beat moves from run to run.
+      const again = ok || r.error ? '' : `; the app against itself: ${(await appRepeatDb(patch, r.appCh)).toFixed(1)} dB`;
+      t.check(`sounds like the app: ${name}`, ok, r.error ?? `${r.db.toFixed(1)} dB, events ${r.events.join('/')}, frames ${r.frames.join('/')}${again}`);
     }
     // BDB_PARITY_ONLY=host: only the host and screen checks after the cases it names (none).
     if (only && only !== 'host') return;
@@ -315,7 +340,7 @@ export async function run(t, { limitDb = Number(process.env.BDB_PARITY_DB ?? -50
       });
       CASES.push(['the Acoustic Kit (stereo samples)', {}]);
       const r = await runCase('the Acoustic Kit (stereo samples)', { 0: { pitch: 2 }, 1: { lowpass: 2000 } });
-      t.check('sounds like the app: the Acoustic Kit (stereo samples)', !r.error && r.events[0] === r.events[1] && Math.abs(r.frames[0] - r.frames[1]) <= TAIL_FRAMES && r.db < limitDb, r.error ?? `${r.db.toFixed(1)} dB, events ${r.events.join('/')}, frames ${r.frames.join('/')}`);
+      t.check('sounds like the app: the Acoustic Kit (stereo samples)', !r.error && r.events[0] === r.events[1] && r.tails && r.db < limitDb, r.error ?? `${r.db.toFixed(1)} dB, events ${r.events.join('/')}, frames ${r.frames.join('/')}`);
     }
 
     // --- The built VST3 in a host: state, transport, outputs, MIDI out, automation and its screen ---
