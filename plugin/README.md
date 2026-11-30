@@ -43,7 +43,8 @@ On Windows, the WebView2 SDK must be present:
 - `plugin/build/bdb_core_tests`: scheduling against the app's hits, and the player as a
   host drives it (block sizes, loops, stop, MIDI in and out, mutes, song mode).
 - `node test/e2e/plugin.mjs`: the plugin's sound against the app's, the built VST3 in a test
-  host (`tests/host/host_test.cpp`), and its screen. On Linux the screen is checked in the
+  host (`tests/host/host_test.cpp`), the built CLAP in a CLAP host that uses the CLAP API
+  directly (`tests/host/clap_host_test.cpp`), and its screen. On Linux the screen is checked in the
   standalone build, because a JUCE host on Linux cannot run a JUCE plugin's web view.
 - pluginval at strictness 10 and clap-validator, in `.github/workflows/plugin.yml`.
 

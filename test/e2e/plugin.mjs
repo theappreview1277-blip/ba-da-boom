@@ -50,6 +50,17 @@ const HOST =
 const VST3 =
   process.env.BDB_VST3 ??
   [join(REPO, '..', 'build-plugin', 'Badaboom_artefacts', 'Release', 'VST3', 'Ba-da-boom.vst3'), join(REPO, 'plugin', 'build', 'Badaboom_artefacts', 'Release', 'VST3', 'Ba-da-boom.vst3')].find(existsSync);
+// The CLAP and its test host (tests/host/clap_host_test.cpp), which loads it through the CLAP API.
+const CLAP_HOST =
+  process.env.BDB_CLAP_HOST_TEST ??
+  [
+    join(REPO, '..', 'build-plugin', 'bdb_clap_host_test_artefacts', 'Release', 'bdb_clap_host_test'),
+    join(REPO, 'plugin', 'build', 'bdb_clap_host_test_artefacts', 'Release', 'bdb_clap_host_test'),
+    join(REPO, 'plugin', 'build', 'bdb_clap_host_test_artefacts', 'Release', 'bdb_clap_host_test.exe'),
+  ].find(existsSync);
+const CLAP =
+  process.env.BDB_CLAP ??
+  [join(REPO, '..', 'build-plugin', 'Badaboom_artefacts', 'Release', 'CLAP', 'Ba-da-boom.clap'), join(REPO, 'plugin', 'build', 'Badaboom_artefacts', 'Release', 'CLAP', 'Ba-da-boom.clap')].find(existsSync);
 const STANDALONE =
   process.env.BDB_STANDALONE ??
   [join(REPO, '..', 'build-plugin', 'Badaboom_artefacts', 'Release', 'Standalone', 'Ba-da-boom'), join(REPO, 'plugin', 'build', 'Badaboom_artefacts', 'Release', 'Standalone', 'Ba-da-boom')].find(existsSync);
@@ -111,6 +122,9 @@ const fromBase64 = (s) => {
 };
 
 /** Residual energy against the app's, in dB (lower is closer), per channel; the worse one. */
+const rms = (x) => Math.sqrt(x.reduce((a, v) => a + v * v, 0) / Math.max(x.length, 1));
+let lastHostDir = null;
+
 function residualDb(app, plug) {
   let worst = -Infinity;
   for (let c = 0; c < 2; c++) {
@@ -322,6 +336,7 @@ export async function run(t, { limitDb = Number(process.env.BDB_PARITY_DB ?? -50
         return { project: serializeProject(p), model: JSON.stringify(model), ch: [0, 1].map((c) => b64(r.buffer.getChannelData(c))), lanes: hits };
       });
       const hostDir = mkdtempSync(join(tmpdir(), 'bdb-host-'));
+      lastHostDir = hostDir;
       writeFileSync(join(hostDir, 'project.txt'), got.project);
       writeFileSync(join(hostDir, 'model.json'), got.model);
       const reportFile = join(hostDir, 'screen.json');
@@ -378,6 +393,15 @@ export async function run(t, { limitDb = Number(process.env.BDB_PARITY_DB ?? -50
         writeFileSync(join(home, '.asoundrc'), 'pcm.!default { type null }\nctl.!default { type hw card 0 }\n');
         spawnSync(STANDALONE, [], { timeout: 150000, env: { ...process.env, ...screenEnv, HOME: home } });
       }
+      // The CLAP, through the CLAP API, with the same project (and on Windows, its screen).
+      const clapScreenFile = join(hostDir, 'clap-screen.json');
+      let clapOut = null;
+      if (CLAP_HOST && CLAP)
+        clapOut = spawnSync(CLAP_HOST, [CLAP, hostDir, '--editor', screenInHost ? '60' : '15'], {
+          encoding: 'utf8',
+          timeout: 180000,
+          env: { ...process.env, ...screenEnv, BDB_PLUGIN_TEST_OUT: clapScreenFile },
+        });
       for (const k of keep) {
         if (k.text) writeFileSync(k.f, k.text);
         else if (k.f.endsWith('plugin-settings.json')) rmSync(k.f, { force: true });
@@ -448,6 +472,35 @@ export async function run(t, { limitDb = Number(process.env.BDB_PARITY_DB ?? -50
       const collected = pooled ? join(sampleDir, 'samples', pooled) : '';
       t.check('saving a project from the plugin puts its own samples next to it', c.savedNotCollected === 0 && existsSync(collected) && readFileSync(collected).equals(testWav(60)), `${c.savedNotCollected} not collected, ${existsSync(collected) ? 'collected' : 'missing'}`);
       t.check('no errors on the plugin screen', !c.pageErrors, c.pageErrors || 'none');
+    }
+    // --- The built CLAP in a CLAP host ---
+    t.check('the CLAP and its test host are built', !!CLAP_HOST && !!CLAP, `${CLAP_HOST ?? 'no host (set BDB_CLAP_HOST_TEST)'} / ${CLAP ?? 'no CLAP (set BDB_CLAP)'}`);
+    if (CLAP_HOST && CLAP && HOST && VST3) {
+      const hostDir = lastHostDir;
+      const ch = existsSync(join(hostDir, 'clap-host.json')) ? JSON.parse(readFileSync(join(hostDir, 'clap-host.json'), 'utf8')) : { error: 'no report' };
+      if (ch.error) console.log(`    CLAP host: ${ch.error}`);
+      t.check('a CLAP host loads it as an instrument (com.badaboom.plugin)', !ch.error && ch.id === 'com.badaboom.plugin' && ch.isInstrument === true, ch.error ?? ch.id);
+      t.check('in CLAP: the mix and 16 track outputs, notes in and out, every control', ch.outputPorts === 17 && ch.outputChannels === 34 && ch.noteIn === 1 && ch.noteOut === 1 && ch.parameters === 36 && ch.hasState && ch.hasGui, JSON.stringify({ ports: ch.outputPorts, channels: ch.outputChannels, noteIn: ch.noteIn, noteOut: ch.noteOut, parameters: ch.parameters }));
+      const vst = readFloatWav(join(hostDir, 'mix.wav'));
+      const clap = existsSync(join(hostDir, 'clap-mix.wav')) ? readFloatWav(join(hostDir, 'clap-mix.wav')) : [new Float32Array(), new Float32Array()];
+      const same = residualDb(vst, clap);
+      t.check('played by a CLAP host, it sounds the same as the VST3 (and the app)', clap[0].length === vst[0].length && same < -100, `${same.toFixed(1)} dB over ${clap[0].length} frames`);
+      t.check('in CLAP: every hit goes out as a note, and each is let go', ch.noteOns >= 70 && ch.noteOns === ch.noteOffs, `${ch.noteOns} on, ${ch.noteOffs} off`);
+      t.check('in CLAP: saved and loaded again, it plays the same, in other block sizes too', ch.stateLoaded && ch.projectKept && ch.reloadResidualDb < -100 && ch.oddBlockResidualDb < -100, `${ch.reloadResidualDb?.toFixed(1)} / ${ch.oddBlockResidualDb?.toFixed(1)} dB`);
+      t.check('in CLAP: at 96 kHz it plays every hit at the same level', ch.hiRateNoteOns === ch.noteOns && Math.abs(ch.hiRateEnergy / rms(vst[0]) - 1) < 0.05, `${ch.hiRateNoteOns} hits, rms ${ch.hiRateEnergy} vs ${rms(vst[0])}`);
+      t.check('in CLAP: added to a track with nothing saved, it plays the new-project beat', ch.freshEnergy > 0.01, `rms ${ch.freshEnergy}`);
+      t.check('in CLAP: the host can mute track 1', ch.muteParamFound && ch.track1Energy > 0.001 && ch.mutedTrack1Energy === 0, `${ch.track1Energy} -> ${ch.mutedTrack1Energy}`);
+      if (process.platform === 'win32') {
+        const cs = existsSync(join(hostDir, 'clap-screen.json')) ? JSON.parse(readFileSync(join(hostDir, 'clap-screen.json'), 'utf8')) : null;
+        const cc = cs?.checks ?? {};
+        t.check("in CLAP: its screen opens in the host's window and runs", ch.editor && ch.editorParented && ch.editorShown && cc.screenStarted && cc.pluginEngine === true, `${ch.editor} ${ch.editorParented} ${ch.editorShown} ${JSON.stringify(cc).slice(0, 200)}`);
+        const after = ch.projectAfterEditor ? JSON.parse(ch.projectAfterEditor) : null;
+        const step = after?.patterns.find((x) => x.id === after.currentPatternId)?.lanes.t1?.steps[3];
+        t.check("in CLAP: a step changed on its screen reaches the host's project", cc.stepNowOn === !cc.stepWasOn && !!step?.on === cc.stepNowOn, `${cc.stepWasOn} -> ${cc.stepNowOn}; saved ${step?.on}`);
+        t.check('in CLAP: no errors on its screen', !cc.pageErrors && !cs?.error, cc.pageErrors || cs?.error || 'none');
+      } else {
+        t.check("in CLAP: its screen opens in the host's window", ch.guiApi && ch.editor && ch.editorParented && ch.editorShown, `${ch.guiApi} ${ch.editor} ${ch.editorParented} ${ch.editorShown}`);
+      }
     }
     t.check('no page errors', pageErrors.length === 0, pageErrors.join(' | ') || 'none');
   } finally {
