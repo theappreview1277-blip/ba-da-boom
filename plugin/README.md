@@ -43,7 +43,8 @@ On Windows, the WebView2 SDK must be present:
 - `plugin/build/bdb_core_tests`: scheduling against the app's hits, and the player as a
   host drives it (block sizes, loops, stop, MIDI in and out, mutes, song mode).
 - `node test/e2e/plugin.mjs`: the plugin's sound against the app's, the built VST3 in a test
-  host (`tests/host/host_test.cpp`), and its screen. On Linux the screen is checked in the
+  host (`tests/host/host_test.cpp`), the built CLAP in a CLAP host that uses the CLAP API
+  directly (`tests/host/clap_host_test.cpp`), and its screen. On Linux the screen is checked in the
   standalone build, because a JUCE host on Linux cannot run a JUCE plugin's web view.
 - pluginval at strictness 10 and clap-validator, in `.github/workflows/plugin.yml`.
 
@@ -54,8 +55,11 @@ folders, `%LOCALAPPDATA%\Programs\Common\VST3` and `%LOCALAPPDATA%\Programs\Comm
 The plugin shares the app's sample pool (`%APPDATA%\Ba-da-boom\sample-pool`), so beats with
 imported sounds play in both.
 
-## Not in the plugin yet
+## Kits and sample folders
 
-Synth tracks, the effects other than filters (vowel, crush, shape, tremolo, phaser,
-distortion), delay and reverb, sample folders and kit downloads in the screen. These come
-in the next plugin update.
+The screen's kits and sample folders work as in the app. Kit files come from the app's kit
+cache, then from the kits installed with the app (the installer records the app's folder in
+`HKCU\Software\Ba-da-boom`, `InstallLocation`), then from the internet. Sample folders are
+the plugin's own list, kept in `%APPDATA%\Ba-da-boom\plugin-settings.json`.
+
+Synth tracks, every effect, delay and reverb play as they do in the app.

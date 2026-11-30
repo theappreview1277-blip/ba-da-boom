@@ -33,7 +33,7 @@ jobs:
         shell: bash
         run: cmake -S plugin -B plugin/build -A x64 -DJUCE_WEBVIEW2_PACKAGE_LOCATION="$RUNNER_TEMP/nuget"
       - name: Build
-        run: cmake --build plugin/build --config Release --parallel --target Badaboom_VST3 Badaboom_CLAP bdb_core_tests bdb_render bdb_host_test
+        run: cmake --build plugin/build --config Release --parallel --target Badaboom_VST3 Badaboom_CLAP bdb_core_tests bdb_render bdb_host_test bdb_clap_host_test
       - name: Engine tests
         run: plugin\build\Release\bdb_core_tests.exe
       - name: pluginval, strictness 10
@@ -64,6 +64,7 @@ jobs:
             plugin/build/Badaboom_artefacts/Release/CLAP/
             plugin/build/Release/bdb_render.exe
             plugin/build/bdb_host_test_artefacts/Release/bdb_host_test.exe
+            plugin/build/bdb_clap_host_test_artefacts/Release/bdb_clap_host_test.exe
             pluginval-logs/
           if-no-files-found: error
 
