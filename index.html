@@ -4,8 +4,53 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Ba-da-boom</title>
+    <!-- Sets the light or dark look before anything is drawn, and hides the splash if start-up stalls. -->
+    <script src="./boot.js"></script>
+    <style>
+      /* The splash, shown until the sound engine is ready (src/ui/App.tsx hides it). */
+      #splash {
+        position: fixed;
+        inset: 0;
+        z-index: 1000;
+        display: grid;
+        place-content: center;
+        justify-items: center;
+        gap: 14px;
+        background: #121316;
+        color: #e6e8eb;
+        font: 13px/1.35 'Segoe UI', system-ui, sans-serif;
+        pointer-events: none;
+        transition: opacity 0.25s ease-out;
+      }
+      :root[data-theme='light'] #splash {
+        background: #eef0f3;
+        color: #1c1f24;
+      }
+      #splash.gone {
+        opacity: 0;
+      }
+      #splash .splash-name {
+        font-size: 22px;
+        font-weight: 600;
+        letter-spacing: 0.02em;
+      }
+      #splash .splash-note {
+        opacity: 0.6;
+      }
+      #splash svg rect.lit {
+        animation: splash-step 0.9s steps(1) infinite;
+      }
+      @keyframes splash-step {
+        50% { opacity: 0.55; }
+      }
+    </style>
   </head>
   <body>
+    <div id="splash" role="status" aria-label="Ba-da-boom is starting">
+      <svg width="96" height="96" viewBox="0 0 256 256" aria-hidden="true"><rect width="256" height="256" rx="56" fill="#121316"/><rect x="40" y="40" width="40" height="40" rx="9" class="lit" fill="#c6e04b"/><rect x="108" y="40" width="40" height="40" rx="9" class="lit" fill="#c6e04b"/><rect x="176" y="40" width="40" height="40" rx="9" class="lit" fill="#c6e04b"/><rect x="40" y="108" width="40" height="40" rx="9" fill="#2a2d33"/><rect x="108" y="108" width="40" height="40" rx="9" class="lit" fill="#ff9f43"/><rect x="176" y="108" width="40" height="40" rx="9" fill="#2a2d33"/><rect x="40" y="176" width="40" height="40" rx="9" class="lit" fill="#ff5a4f"/><rect x="108" y="176" width="40" height="40" rx="9" fill="#2a2d33"/><rect x="176" y="176" width="40" height="40" rx="9" class="lit" fill="#ff5a4f"/></svg>
+      <div class="splash-name">Ba-da-boom</div>
+      <div class="splash-note">Loading sounds…</div>
+    </div>
     <div id="root"></div>
     <script type="module" src="/src/ui/main.tsx"></script>
   </body>

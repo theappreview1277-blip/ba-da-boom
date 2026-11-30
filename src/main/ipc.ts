@@ -37,6 +37,9 @@ export const CHANNELS = {
 export const TOOL_TABS = ['library', 'beats', 'track', 'generate', 'pads', 'mixer'] as const;
 export type ToolTab = (typeof TOOL_TABS)[number];
 export const STEP_LANES = ['velocity', 'probability', 'micro'] as const;
+/** The look: follow Windows' light or dark setting, or always dark, or always light. */
+export const THEMES = ['system', 'dark', 'light'] as const;
+export type Theme = (typeof THEMES)[number];
 export type StepLane = (typeof STEP_LANES)[number];
 /** How MIDI notes pick a track: the General MIDI drum map, or pads in order from note 36 (C1). */
 export const MIDI_MAPS = ['gm', 'pads36'] as const;
@@ -137,6 +140,8 @@ export interface Settings {
     samples?: boolean;
     /** What the step lane under the grid edits. */
     lane?: StepLane;
+    /** Light or dark; unset means follow Windows. */
+    theme?: Theme;
   };
   sound: SoundSettings;
   /** The welcome screen has been seen, so it is not shown at start-up any more. */

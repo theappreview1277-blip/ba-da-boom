@@ -5,6 +5,7 @@ import { emptyPattern } from '../model/defaults';
 import { clearPattern, duplicatePattern, movePattern, pastePattern, PATTERN_NAME_MAX, renamePattern, setPatternLength } from '../model/ops';
 import type { Pattern, Project } from '../model/types';
 import { reorderProps, scrollIntoList } from './reorder';
+import { PatternPreview } from './PatternPreview';
 
 const patternName = (i: number) => String.fromCharCode(65 + (i % 26)) + (i >= 26 ? String(Math.floor(i / 26) + 1) : '');
 
@@ -63,6 +64,7 @@ export function PatternBar({ project, audiblePattern, queuedPattern, renaming, c
             title={`Pattern ${pt.name}${i < 8 ? ` (${i + 1})` : ''}. While playing, switches at the next bar. Drag to reorder, double-click to rename.`}
             {...reorderProps('application/x-bdb-pattern', i, (from, to) => edit((p) => movePattern(p, p.patterns[from].id, to)))}
           >
+            <PatternPreview pattern={pt} tracks={project.tracks} />
             {pt.name}
           </button>
         ))}

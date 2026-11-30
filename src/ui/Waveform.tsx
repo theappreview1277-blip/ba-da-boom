@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 
 interface Props {
   buffer: AudioBuffer | undefined;
@@ -37,6 +37,13 @@ export function Waveform({ buffer, start, end, label }: Props) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const cols = useMemo(() => (buffer ? peaks(buffer, WIDTH) : null), [buffer]);
 
+  // Redrawn in the new colours when the look changes.
+  const [look, setLook] = useState(0);
+  useEffect(() => {
+    const redraw = () => setLook((n) => n + 1);
+    window.addEventListener('bdb-theme', redraw);
+    return () => window.removeEventListener('bdb-theme', redraw);
+  }, []);
   useEffect(() => {
     const el = canvas.current;
     const ctx = el?.getContext('2d');
@@ -62,7 +69,7 @@ export function Waveform({ buffer, start, end, label }: Props) {
     ctx.fillStyle = css('--text', '#e6e8eb');
     ctx.fillRect(Math.round(a), 0, 1, HEIGHT);
     ctx.fillRect(Math.min(WIDTH - 1, Math.round(b)), 0, 1, HEIGHT);
-  }, [cols, start, end]);
+  }, [cols, start, end, look]);
 
   const info = buffer
     ? `${buffer.duration < 1 ? `${Math.round(buffer.duration * 1000)} ms` : `${buffer.duration.toFixed(2)} s`} · ${buffer.numberOfChannels === 1 ? 'mono' : 'stereo'} · plays ${Math.round(Math.min(start, end) * 100)}–${Math.round(Math.max(start, end) * 100)}%`
