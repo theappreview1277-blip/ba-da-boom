@@ -55,6 +55,8 @@ unsigned: Windows SmartScreen will warn ("Windows protected your PC"); choose
   and effect sends in the Mixer; mute and solo on the track rows; master level in the top bar; pad
   options on the Pads tab
 
+How to use the app: see the [user manual](docs/USER_MANUAL.md).
+
 Not yet built (planned): Strudel code editor. See `docs/PLAN.md`.
 
 ## Keyboard
