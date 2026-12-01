@@ -51,6 +51,10 @@ const browserApi: DesktopApi = {
     (window as any).__lastMidi = bytes;
     return `${name}.mid`;
   },
+  async saveBeat(name, code) {
+    (window as any).__lastBeat = code;
+    return `${name}.bdbeat`;
+  },
   async saveStems(name, files) {
     (window as any).__lastStems = files;
     return `${name} stems`;

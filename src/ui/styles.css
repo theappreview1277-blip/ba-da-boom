@@ -2135,3 +2135,96 @@ button.link {
 :root[data-theme='light'] .track-num {
   color: color-mix(in srgb, var(--track, var(--muted)) 60%, black);
 }
+
+/* New project: template cards, the user's own templates and saving one. */
+.modal h3 {
+  margin: 14px 0 6px;
+  font-size: 13px;
+}
+.modal .hint {
+  color: var(--muted);
+  font-size: 12px;
+}
+.templates {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 6px;
+  max-height: 46vh;
+  overflow: auto;
+  padding: 2px;
+}
+.template {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-rows: auto auto;
+  column-gap: 8px;
+  row-gap: 2px;
+  align-items: center;
+  text-align: left;
+  padding: 6px 8px;
+  height: auto;
+}
+.template .pattern-preview {
+  grid-row: 1 / span 2;
+  width: 40px;
+  height: 24px;
+  margin: 0;
+}
+.template-name {
+  font-weight: 600;
+}
+.template-about {
+  font-size: 11px;
+  color: var(--muted);
+  white-space: normal;
+  line-height: 1.3;
+}
+.my-templates {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 160px;
+  overflow: auto;
+}
+.my-templates li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 2px 0;
+}
+.my-templates .template-open {
+  flex: 1;
+  text-align: left;
+}
+.save-template {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  margin-top: 10px;
+}
+.save-template label {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+}
+/* Share a beat: the code, and the box to paste one into. */
+.beat-code,
+.beat-paste {
+  width: 100%;
+  box-sizing: border-box;
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 11px;
+  word-break: break-all;
+  resize: vertical;
+  background: var(--bg);
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 6px;
+}
+.share-actions {
+  display: flex;
+  gap: 8px;
+}

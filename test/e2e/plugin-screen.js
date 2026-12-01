@@ -123,6 +123,51 @@
       const sep = folder.includes('\\') ? '\\' : '/';
       const saved = await send('saveProject', { text: JSON.stringify({ samples: e.current.samples }), path: `${folder}${sep}Saved.badaboom`, saveAs: false });
       report.checks.savedNotCollected = saved.ok ? saved.result.notCollected.length : saved.error;
+      // Templates and sharing, through the screen as in the app.
+      const click = (sel, text) => [...document.querySelectorAll(sel)].find((b) => !text || b.textContent.includes(text))?.click();
+      const dontSave = async () => {
+        if (await until(() => document.querySelector('.modal[aria-label="Save changes?"]'), 1500)) click('.modal button', "Don't save");
+      };
+      const pluginProject = async () => JSON.parse((await send('getState', {})).result.project);
+      const bpmBefore = e.current.bpm;
+      click('button[aria-label="Share"]');
+      const code = await until(() => document.querySelector('.modal textarea[aria-label="Beat code"]')?.value.startsWith('BDB1-') && document.querySelector('.modal textarea[aria-label="Beat code"]').value);
+      report.checks.shareCode = code ? code.length : 0;
+      report.checks.shareLinkHidden = !document.querySelector('.modal button[aria-label="Copy link"]') && ![...document.querySelectorAll('.modal button')].some((b) => b.textContent === 'Copy link');
+      click('.modal button', 'Close');
+      click('button[aria-label="New"]');
+      await until(() => document.querySelector('.modal[aria-label="New project"] .template'));
+      report.checks.templateCount = document.querySelectorAll('.modal .template').length;
+      click('.modal .template', 'House');
+      await dontSave();
+      await until(() => e.current.bpm === 124, 5000);
+      await sleep(800);
+      report.checks.templateInPlugin = (await pluginProject()).bpm;
+      // The shared code opens the beat that was there before, kit sounds and all.
+      click('button[aria-label="Share"]');
+      const paste = await until(() => document.querySelector('.modal textarea[aria-label="Paste a beat code"]'));
+      Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set.call(paste, code || '');
+      paste.dispatchEvent(new Event('input', { bubbles: true }));
+      await sleep(200);
+      click('.modal button', 'Open beat');
+      await dontSave();
+      await until(() => window.__lastOpenedBeat, 30000);
+      await sleep(800);
+      const back = await pluginProject();
+      report.checks.beatOpenedBpm = back.bpm === bpmBefore;
+      report.checks.beatKits = (window.__lastOpenedBeat?.kits ?? []).join(',');
+      report.checks.beatKitsFailed = (window.__lastOpenedBeat?.failedKits ?? []).length;
+      report.checks.beatMissing = e.pluginMissing?.length ?? null;
+      // A template saved in the plugin is kept in the plugin's settings.
+      click('button[aria-label="New"]');
+      const nameBox = await until(() => document.querySelector('.modal input[aria-label="Template name"]'));
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(nameBox, 'Plugin groove');
+      nameBox.dispatchEvent(new Event('input', { bubbles: true }));
+      await sleep(200);
+      click('.modal button', 'Save template');
+      await until(() => document.querySelector('.my-templates li'), 5000);
+      report.checks.templateSaved = ((await send('getState', {})).result.settings?.templates ?? []).map((x) => x.name).join('|');
+      click('.modal button', 'Cancel');
       report.checks.pageErrors = (window.__pageErrors ?? []).join(' | ');
     } catch (err) {
       report.error = String(err?.stack ?? err);

@@ -1,6 +1,7 @@
 // The main screen. The pieces live in their own files: hooks for samples (useSamples), live
 // playing (useLive), files (useFiles), the playhead and meters (usePlayhead) and shortcuts
 // (useShortcuts); components for the top bar, pattern bar, tool panel and dialogs.
+import { NewProjectDialog, ShareDialog } from './StartDialogs';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AudioEngine } from '../engine/audio/engine';
 import { encodeWav24, renderPattern } from '../engine/audio/exportWav';
@@ -406,7 +407,8 @@ export function App() {
         view={view}
         winWidth={winWidth}
         meters={meters}
-        onNew={() => files.guarded('new')}
+        onNew={() => setModal({ kind: 'new' })}
+        onShare={() => setModal({ kind: 'share' })}
         onOpen={() => files.guarded('open')}
         onSave={files.save}
         onExport={() => setModal({ kind: 'export' })}
@@ -627,10 +629,12 @@ export function App() {
         <RecoverDialog modal={modal} onClose={closeModal} onOpen={files.open} onRecover={() => files.loadText(modal.text, null, false, modal.missing)} />
       )}
       {modal?.kind === 'unsaved' && <UnsavedDialog modal={modal} onClose={closeModal} save={files.save} proceed={files.proceed} />}
+      {modal?.kind === 'new' && <NewProjectDialog ctx={ctx} project={project} onClose={closeModal} onPick={(p) => { closeModal(); files.guarded('new', undefined, p); }} />}
+      {modal?.kind === 'share' && <ShareDialog ctx={ctx} project={project} onClose={closeModal} onOpenBeat={(text) => files.guarded('beat', text)} />}
       {modal?.kind === 'removePattern' && <RemovePatternDialog project={project} id={modal.id} onClose={closeModal} onRemove={doRemovePattern} />}
       {modal?.kind === 'export' && <ExportDialog ctx={ctx} project={project} prefs={exportPrefs} setPrefs={setExportPrefs} stop={stop} onClose={closeModal} />}
       {modal?.kind === 'welcome' && (
-        <WelcomeDialog onClose={endWelcome} onOpen={() => files.guarded('open')} onLibrary={() => saveLayout({ ...layout, tool: 'library', toolsOpen: true })} />
+        <WelcomeDialog onClose={endWelcome} onOpen={() => files.guarded('open')} onTemplates={() => setModal({ kind: 'new' })} onLibrary={() => saveLayout({ ...layout, tool: 'library', toolsOpen: true })} />
       )}
       {modal?.kind === 'keys' && <KeysDialog onClose={closeModal} />}
       {modal?.kind === 'settings' && (

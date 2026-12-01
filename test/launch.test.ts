@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { resolve, win32 } from 'node:path';
-import { projectFileFromArgs } from '../src/main/launch';
+import { beatLinkFromArgs, projectFileFromArgs } from '../src/main/launch';
 import { rateLimiter } from '../src/main/log';
 
 describe('project file from the command line', () => {
@@ -16,9 +16,24 @@ describe('project file from the command line', () => {
   it('accepts any letter case and resolves relative paths', () => {
     expect(projectFileFromArgs(['app', 'My Beat.BADABOOM'], '/work')).toBe(resolve('/work', 'My Beat.BADABOOM'));
   });
+  it('also takes a .bdbeat beat file', () => {
+    expect(projectFileFromArgs(['C:\\Ba-da-boom.exe', 'C:\\Beats\\Funk.bdbeat'], 'C:\\', win32)).toBe('C:\\Beats\\Funk.bdbeat');
+  });
   it('returns null without a project file', () => {
     expect(projectFileFromArgs(['app', 'song.wav', '--flag'], '/')).toBeNull();
     expect(projectFileFromArgs(['app.badaboom'], '/')).toBeNull();
+  });
+});
+
+describe('beat link from the command line', () => {
+  it('finds a badaboom:// link Windows passes after "--"', () => {
+    expect(beatLinkFromArgs(['C:\\Ba-da-boom.exe', '--', 'badaboom://beat/BDB1-abc'])).toBe('badaboom://beat/BDB1-abc');
+    expect(beatLinkFromArgs(['app', '--allow-file-access-from-files', 'BADABOOM://beat/BDB1-x'])).toBe('BADABOOM://beat/BDB1-x');
+  });
+  it('returns null without a link, and ignores the app path and very long arguments', () => {
+    expect(beatLinkFromArgs(['badaboom://beat/x'])).toBeNull();
+    expect(beatLinkFromArgs(['app', 'C:\\Beats\\Funk.badaboom'])).toBeNull();
+    expect(beatLinkFromArgs(['app', `badaboom://beat/${'x'.repeat(1_000_100)}`])).toBeNull();
   });
 });
 

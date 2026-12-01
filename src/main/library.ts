@@ -6,6 +6,7 @@ import { promises as fs } from 'node:fs';
 import { isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { MIDI_MAPS, STEP_LANES, THEMES, TOOL_TABS, type FolderListing, type Settings } from './ipc';
 import { SAMPLE_FILE } from '../model/audioFiles';
+import { cleanUserTemplates } from '../model/templates';
 
 const MAX_FILES_PER_FOLDER = 5000;
 const MAX_DEPTH = 8;
@@ -48,6 +49,8 @@ export function cleanSettings(raw: any): Settings {
     quantise: flag(raw?.sound?.quantise),
   };
   if (raw?.welcomed === true) s.welcomed = true;
+  const templates = cleanUserTemplates(raw?.templates);
+  if (templates.length) s.templates = templates;
   return s;
 }
 

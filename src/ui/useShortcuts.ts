@@ -9,7 +9,7 @@ interface ShortcutHandlers {
   live: Live;
   togglePlay: () => void;
   save: (saveAs: boolean) => void;
-  guarded: (then: 'new' | 'open') => void;
+  guarded: (then: 'new' | 'open' | 'beat') => void;
   openExport: () => void;
   openKeys: () => void;
   rename: (id: string) => void;
