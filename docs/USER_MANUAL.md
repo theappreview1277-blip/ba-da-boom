@@ -26,11 +26,22 @@ Tip: rest the mouse on almost any button or slider in the app and a short note p
 
 ### Installing
 
-Download `Ba-da-boom-Setup-0.1.3-x64-unsigned.exe` from the [0.1.3 release page](https://github.com/theappreview1277-blip/ba-da-boom/releases/tag/v0.1.3) and double-click it. The installer also puts the VST3 and CLAP plugins where your music software looks for them.
+Download `Ba-da-boom-Setup-0.1.3-x64-unsigned.exe` from the [0.1.3 release page](https://github.com/theappreview1277-blip/ba-da-boom/releases/tag/v0.1.3) and double-click it. It installs for your Windows user only and needs no administrator rights. The app goes in `%LOCALAPPDATA%\Programs\Ba-da-boom`, and the VST3 and CLAP plugins go where your music software looks for them. Start Ba-da-boom from the Start menu.
 
 The installer is not code-signed yet, so Windows may show "Windows protected your PC". Click **More info**, then **Run anyway**. This only happens the first time.
 
 Once installed, the app keeps itself up to date (see section 7).
+
+To uninstall, open Windows **Settings → Apps → Installed apps → Ba-da-boom**. This removes the app and both plugins. Your settings and projects are kept.
+
+### Where your things are kept
+
+| What | Where |
+| --- | --- |
+| Projects | Folders you choose with Save. Each holds the project and its sounds, so it can be copied or sent |
+| Settings, layout and look | `%APPDATA%\Ba-da-boom` |
+| Imported sounds (shared with the plugin) | `%APPDATA%\Ba-da-boom\sample-pool` |
+| Error log | `%APPDATA%\Ba-da-boom` (open it with **About → Show error log**) |
 
 ### First launch
 
@@ -233,7 +244,7 @@ If the project has a song, choose whether to export the current **Pattern** (and
 
 ### Updates
 
-Shortly after it starts, the app checks for a newer version. If there is one, a note appears in the corner of the window: click **Download**, then **Restart now** to install it (or **Later**). To check yourself, open **About** and click **Check for updates**.
+Shortly after it starts, the app checks for a newer version. If there is one, a note appears in the corner of the window: click **Download**, then **Restart now** to install it (or **Later**, and it installs when the app next closes). To check yourself, open **About** and click **Check for updates**.
 
 ## 8. The VST3 and CLAP plugin
 
@@ -243,15 +254,15 @@ Ba-da-boom also runs inside music software (a DAW) such as REAPER, FL Studio, Ab
 
 The app's installer copies the plugins for you, into your own plugin folders (`%LOCALAPPDATA%\Programs\Common\VST3` and `%LOCALAPPDATA%\Programs\Common\CLAP`). In your DAW:
 
-1. Rescan plugins if the DAW does not find it on its own.
-2. Add **Ba-da-boom** to an instrument track.
+1. Close and reopen the DAW, or rescan plugins. Most DAWs already look in those two folders. In REAPER, if it is missing: Options → Preferences → Plug-ins → VST, add the folders, then Re-scan.
+2. Add **Ba-da-boom** to an instrument track. In REAPER it shows as VST3i: Ba-da-boom or CLAPi: Ba-da-boom. With nothing loaded it plays the starter beat.
 3. Open the plugin's window to see the Ba-da-boom screen, then make or load a beat as usual.
 
 ### How it behaves
 
 - **Timing**: the plugin follows the DAW's tempo and play position. Patterns line up with bar 1, and a pattern you pick while playing takes over at the next bar. When the DAW is stopped, Play on the plugin's screen previews the beat at the project's tempo.
 - **Saving**: your beat is saved inside the DAW project, so there is nothing extra to save.
-- **Outputs**: a stereo mix plus 16 separate stereo outputs, one per track, for mixing each drum on its own channel in the DAW.
+- **Outputs**: a stereo mix plus 16 separate stereo outputs (34 channels in all), one per track, for mixing each drum on its own channel in the DAW.
 - **MIDI**: notes sent into the plugin play the pads. The plugin also sends the beat out as MIDI notes (one note per pad, channel 10) so you can drive other instruments.
 - **DAW controls**: master volume, play the song, pattern, send MIDI, and a mute and volume for each track can be automated in the DAW.
 - **Sounds**: kits, synths, effects, delay and reverb play as in the app. Sounds you imported in the app play in the plugin too. The plugin keeps its own list of sample folders.
@@ -312,7 +323,7 @@ The look changes straight away and is remembered next time, including on the sta
 
 ### 9.9 Change the speed and swing
 
-In the top bar, click the **BPM** number and type a new tempo, then press **Enter**. Or click **Tap** in time with the music. Drag **Swing** to the right for a shuffled, bouncy feel.
+In the top bar, click the **BPM** number and type a new tempo, then press **Enter**. Or click **Tap** in time with the music. Drag **Swing** to the right for a shuffled, bouncy feel: 50% is straight, 75% is the most swing.
 
 ### 9.10 Put patterns in order as a song
 
@@ -362,7 +373,7 @@ When the update note appears in the corner, click **Download**, then **Restart n
 
 ### Keyboard shortcuts
 
-Click **? Keyboard shortcuts** in the bottom-right corner to see this list in the app.
+Click **? Keyboard shortcuts** in the bottom-right corner, or press **?** or **F1**, to see this list in the app.
 
 | Key | What it does |
 | --- | --- |
@@ -408,7 +419,7 @@ While **Keys play pads** is on, the pad letters play drums instead of their shor
 | Letter keys play drums instead of shortcuts | Untick **Keys play pads** on the Pads tab |
 | The grid is too small | Click **Hide** on the tools or Sounds list, or press **P** for the performance view |
 | The app closed unexpectedly | Start it again and click **Recover** |
-| The plugin is not in my DAW | Rescan plugins in the DAW. Reinstall the app if it is still missing |
+| The plugin is not in my DAW | Check the plugin files are in `%LOCALAPPDATA%\Programs\Common\VST3` and `\CLAP`, and that those folders are in the DAW's plugin paths, then rescan. Close the DAW before reinstalling the app |
 | Something else went wrong | Open **About → Show error log** and send the log to the developer |
 
 ## 11. Glossary
@@ -427,13 +438,17 @@ While **Keys play pads** is on, the pad letters play drums instead of their shor
 | Choke group | Tracks that cut each other off, like an open hi-hat silenced by a closed one |
 | Clip | When the sound is too loud and distorts. The CLIP light warns you |
 | DAW | Digital audio workstation: music software such as REAPER, FL Studio or Ableton Live |
+| dBFS | Decibels relative to full scale. 0 dBFS is the loudest a digital sound can be |
 | Decay | How quickly a sound falls from its peak |
 | Delay | An echo effect. Dly in the Mixer is how much of a track goes to it |
+| Downsample | An effect that lowers the sample rate for a gritty, lo-fi sound |
 | Drop | The big, full section of a dance or drum & bass track |
 | Euclidean rhythm | Hits spread as evenly as possible over a number of steps; many world rhythms work this way |
 | Feel | The style of human timing: natural, laid back (late), pushed (early) or tight |
 | Fill | A short burst of extra drums, often at the end of a phrase, leading into the next part |
+| Follow | Turns the grid's pages with the playhead while playing |
 | Form | The plan of sections in a whole track, such as Song or Club |
+| General MIDI drums | The standard note numbers for drums on MIDI channel 10, such as 36 kick, 38 snare, 42 closed hi-hat |
 | Ghost note | A very soft hit that adds groove without standing out |
 | High-pass | A filter that removes the low, bassy part of a sound |
 | Humanise | Small changes to timing and loudness so a beat sounds played by a person |
@@ -444,10 +459,12 @@ While **Keys play pads** is on, the pad letters play drums instead of their shor
 | Low-pass | A filter that removes the high, bright part of a sound |
 | Master | The overall volume of everything |
 | Metronome (Click) | A ticking click that keeps time. It is never exported |
+| Microtiming | Moving a step slightly early or late (the Timing lane) |
 | MIDI | A way for music gear and software to send notes to each other |
 | Mute / Solo | Silence a track / hear only that track |
 | Pan | Where a sound sits between the left and right speakers |
-| Pattern | One loop of a beat. A project can have many |
+| Pattern | One loop of a beat, named A, B, C and so on. A project can have many |
+| Performance view | A screen with big pattern pads and track mutes for playing live |
 | Plugin | A version of the app that runs inside a DAW |
 | Polymeter | Tracks of different lengths looping against each other |
 | Probability (Chance) | How likely a step is to play each time round |
@@ -461,8 +478,9 @@ While **Keys play pads** is on, the pad letters play drums instead of their shor
 | Song | Patterns placed in order to play through, like an arrangement |
 | Stem | An audio file of just one track, for mixing in a DAW |
 | Step | One square of the grid; a sixteenth of a bar |
+| Strudel | The open-source pattern engine Ba-da-boom uses for timing and sounds |
 | Sustain | The level a sound holds after its decay |
-| Swing | Delaying every other step slightly for a bouncy, shuffled feel |
+| Swing | Delaying every other step slightly for a bouncy, shuffled feel. 50% is straight |
 | Synth | A sound made electronically rather than recorded |
 | Take | One version of a section. New take gives fresh beats for it |
 | Tempo | The speed of the music, in BPM |
@@ -618,6 +636,7 @@ Topics from A to Z. Click a number to jump to that section; numbers such as 9.1 
 **U**
 
 - Undo and redo: [10](#10-keyboard-shortcuts-and-troubleshooting)
+- Uninstalling: [2](#2-getting-started)
 - Updates: [7](#7-saving-exporting-and-updates), [9.18](#918-update-the-app)
 
 **V**
@@ -628,6 +647,7 @@ Topics from A to Z. Click a number to jump to that section; numbers such as 9.1 
 
 **W**
 
+- Where your things are kept: [2](#where-your-things-are-kept)
 - WAV export: [7](#7-saving-exporting-and-updates), [9.11](#911-export-your-beat-as-an-audio-file)
 - Welcome screen: [2](#2-getting-started)
 - Whole track: [3](#3-making-beats), [9.4](#94-build-a-whole-track-with-intro-breaks-and-outro)
