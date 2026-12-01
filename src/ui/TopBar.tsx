@@ -115,7 +115,7 @@ export function TopBar(props: TopBarProps) {
         <Icon name={view === 'perform' ? 'edit' : 'perform'} />
         <span className="lbl">{view === 'perform' ? 'Edit view' : 'Perform'}</span>
       </button>
-      <button className="settings-btn" onClick={props.onSettings} aria-label="Settings" title="Sound card and MIDI controller">
+      <button className="settings-btn" onClick={props.onSettings} aria-label="Settings" title="Settings: sound card, MIDI controller and light or dark look">
         <Icon name="settings" />
       </button>
       <button className="about" onClick={props.onAbout} aria-label="About"><Icon name="info" /><span className="lbl">About</span></button>

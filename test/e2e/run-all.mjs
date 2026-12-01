@@ -62,6 +62,7 @@ const suites = [
   ['./perform.mjs', 'Performance view'],
   ['./scaling.mjs', 'Display scaling'],
   ['./timing.mjs', 'Timing and reproducibility'],
+  ['./look.mjs', 'Look: splash, light and dark, pattern pictures'],
 ];
 for (const [file, name] of suites) {
   const s = suite(name);

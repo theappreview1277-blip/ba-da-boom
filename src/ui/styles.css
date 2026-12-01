@@ -16,7 +16,41 @@
   --play: #ffffff;
   --radius: 4px;
   --font: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --line-hover: #48505a;
+  --line-2: #3a3f47;
+  --bar-line: #454b54;
+  --well: #0c0d0f;
+  --slot: #17191d;
+  --slot-live: #202329;
+  --shadow: #0008;
+  --scrim: #0009;
   color-scheme: dark;
+}
+/* The light theme (Settings, or Windows' own choice when set to follow it). Track colours stay. */
+:root[data-theme='light'] {
+  --bg: #eef0f3;
+  --panel: #f8f9fb;
+  --panel-2: #ffffff;
+  --line: #d3d7de;
+  --text: #1c1f24;
+  --muted: #5f6772;
+  --accent: #c97a0c;
+  --accent-2: #1f8796;
+  --step-off: #dfe3e8;
+  --step-beat: #d2d7de;
+  --step-on: #e0901c;
+  --warn: #d93d30;
+  --ok: #2f9a57;
+  --play: #1c1f24;
+  --line-hover: #a9b0ba;
+  --line-2: #c3c9d1;
+  --bar-line: #a3aab4;
+  --well: #d9dde3;
+  --slot: #e6e9ee;
+  --slot-live: #dbe0e6;
+  --shadow: #0003;
+  --scrim: #0005;
+  color-scheme: light;
 }
 
 * {
@@ -52,7 +86,7 @@ button,
 }
 button:hover:not(:disabled),
 .button:hover {
-  border-color: #48505a;
+  border-color: var(--line-hover);
 }
 button:disabled {
   opacity: 0.45;
@@ -219,7 +253,7 @@ button.tb {
   width: 90px;
 }
 .meter {
-  background: #0c0d0f;
+  background: var(--well);
   border-radius: 2px;
   overflow: hidden;
   position: relative;
@@ -455,11 +489,11 @@ button.tb {
 }
 .lane-slot {
   position: relative;
-  background: #17191d;
+  background: var(--slot);
   border-radius: 2px;
 }
 .lane-slot.live {
-  background: #202329;
+  background: var(--slot-live);
 }
 .step-lane-bars.micro .lane-slot::after {
   content: '';
@@ -467,7 +501,7 @@ button.tb {
   left: 0;
   right: 0;
   top: 50%;
-  border-top: 1px solid #3a3f47;
+  border-top: 1px solid var(--line-2);
 }
 .lane-bar {
   position: absolute;
@@ -642,7 +676,7 @@ button.tb {
   background: var(--step-beat);
 }
 .cell.bar {
-  box-shadow: inset 2px 0 0 #454b54;
+  box-shadow: inset 2px 0 0 var(--bar-line);
 }
 .cell.on {
   background: color-mix(in srgb, var(--track, var(--step-on)) calc(35% + var(--vel) * 65%), var(--step-off));
@@ -651,7 +685,7 @@ button.tb {
   filter: brightness(1.12);
 }
 .cell:not(.on):not(:disabled):hover {
-  background: #3a3f47;
+  background: var(--line-2);
 }
 .cell.inactive {
   opacity: 0.15;
@@ -918,12 +952,12 @@ button.tb {
   padding: 8px 14px;
   border-radius: var(--radius);
   max-width: 80vw;
-  box-shadow: 0 6px 24px #0008;
+  box-shadow: 0 6px 24px var(--shadow);
 }
 .modal-backdrop {
   position: fixed;
   inset: 0;
-  background: #0009;
+  background: var(--scrim);
   display: grid;
   place-items: center;
 }
@@ -1834,7 +1868,7 @@ button.link {
   border: 1px solid var(--line);
   border-radius: var(--radius);
   padding: 8px 10px 8px 14px;
-  box-shadow: 0 6px 24px #0008;
+  box-shadow: 0 6px 24px var(--shadow);
 }
 .update-banner span:first-child {
   flex: 1;
@@ -1929,7 +1963,7 @@ button.link {
 .kind-build { --kind: #e2685c; }
 .kind-break { --kind: #9b7be0; }
 .kind-outro { --kind: #6f7c8c; }
-.kind-own { --kind: #3a3f47; }
+.kind-own { --kind: var(--line-2); }
 .trackbuilder input[type='number'] {
   width: 100%;
 }
@@ -2084,4 +2118,20 @@ button.link {
 }
 .transport .tap {
   min-width: 0;
+}
+
+/* Pattern buttons: a small picture of each pattern's beat before its name. The name stays a
+   plain text node of the button, so long names still end in an ellipsis. */
+.pattern-preview {
+  width: 32px;
+  height: 16px;
+  margin-right: 5px;
+  vertical-align: middle;
+  background: var(--step-off);
+  border-radius: 2px;
+  shape-rendering: crispEdges;
+}
+/* Light theme: track colours are made for a dark page, so the track numbers are darkened to stay readable. */
+:root[data-theme='light'] .track-num {
+  color: color-mix(in srgb, var(--track, var(--muted)) 60%, black);
 }

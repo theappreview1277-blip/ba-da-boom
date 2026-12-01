@@ -4,7 +4,7 @@
 
 import { promises as fs } from 'node:fs';
 import { isAbsolute, join, relative, resolve, sep } from 'node:path';
-import { MIDI_MAPS, STEP_LANES, TOOL_TABS, type FolderListing, type Settings } from './ipc';
+import { MIDI_MAPS, STEP_LANES, THEMES, TOOL_TABS, type FolderListing, type Settings } from './ipc';
 import { SAMPLE_FILE } from '../model/audioFiles';
 
 const MAX_FILES_PER_FOLDER = 5000;
@@ -34,6 +34,7 @@ export function cleanSettings(raw: any): Settings {
     toolsOpen: typeof raw?.layout?.toolsOpen === 'boolean' ? raw.layout.toolsOpen : undefined,
     samples: typeof raw?.layout?.samples === 'boolean' ? raw.layout.samples : undefined,
     lane: oneOf(raw?.layout?.lane, STEP_LANES),
+    theme: oneOf(raw?.layout?.theme, THEMES),
   };
   const text = (v: unknown, max = 300) => (typeof v === 'string' && v.length <= max ? v : undefined);
   const flag = (v: unknown) => (typeof v === 'boolean' ? v : undefined);

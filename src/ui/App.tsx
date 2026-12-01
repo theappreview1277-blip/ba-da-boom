@@ -19,7 +19,7 @@ import {
   songRemove,
   songSetBars,
 } from '../model/ops';
-import type { Settings, StepLane as LaneKind, ToolTab, UpdateState } from '../main/ipc';
+import type { Settings, Theme, StepLane as LaneKind, ToolTab, UpdateState } from '../main/ipc';
 import { parseProject, serializeProject } from '../model/serialize';
 import { STEPS_PER_BAR } from '../model/types';
 import { desktop, inElectron, sampleUrl } from './desktop';
@@ -35,6 +35,7 @@ import { Perform } from './Perform';
 import { SongBar } from './SongBar';
 import { useUiStore } from './store';
 import { SoundSettings } from './SoundSettings';
+import { hideSplash, setTheme } from './theme';
 import { UpdateBanner } from './Updates';
 import type { AppCtx } from './appContext';
 import { useSamples } from './useSamples';
@@ -123,9 +124,11 @@ export function App() {
       .then(() => {
         engine.update(projectRef.current);
         setEngineReady(true);
+        hideSplash();
         return engine.loadSamples(projectRef.current);
       })
       .catch((e) => {
+        hideSplash();
         setEngineError(String(e));
         desktop.log('error', `Audio engine failed to start: ${e?.stack ?? e}`).catch(() => {});
       });
@@ -279,6 +282,7 @@ export function App() {
   // Short windows start with the tools folded away, so all 16 tracks fit.
   const toolsOpen = layout.toolsOpen ?? window.innerHeight >= 860;
   const laneKind: LaneKind = layout.lane ?? 'velocity';
+  useEffect(() => setTheme(layout.theme), [layout.theme]);
 
   const live = useLive(ctx, project, { engineReady, playing, setPlaying, tool, toolsOpen });
   // The plugin needs the MIDI notes setting to know which note plays which pad.
@@ -631,6 +635,16 @@ export function App() {
       {modal?.kind === 'keys' && <KeysDialog onClose={closeModal} />}
       {modal?.kind === 'settings' && (
         <Dialog title="Settings" wide>
+          <div className="settings look"><section>
+            <h3>Look</h3>
+            <div className="settings-row">
+              <select aria-label="Theme" value={layout.theme ?? 'system'} onChange={(e) => saveLayout({ ...layout, theme: e.target.value as Theme })}>
+                <option value="system">Same as Windows</option>
+                <option value="dark">Dark</option>
+                <option value="light">Light</option>
+              </select>
+            </div>
+          </section></div>
           <SoundSettings
             sound={live.sound}
             outputs={live.outputs}

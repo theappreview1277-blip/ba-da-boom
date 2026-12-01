@@ -2,9 +2,9 @@
 // (files, dialogs, autosave). The renderer is sandboxed and has no Node access;
 // everything it needs from the OS goes through the narrow IPC API in preload.ts.
 
-import { app, BrowserWindow, dialog, ipcMain, net, protocol, session, shell } from 'electron';
+import { app, BrowserWindow, dialog, ipcMain, nativeTheme, net, protocol, session, shell } from 'electron';
 import { createHash } from 'node:crypto';
-import { existsSync, promises as fs } from 'node:fs';
+import { existsSync, promises as fs, readFileSync } from 'node:fs';
 import { basename, dirname, extname, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { downloadKit, kitList } from './kits';
@@ -116,13 +116,23 @@ function acceptLaunchFile(argv: readonly string[], cwd: string): string | null {
   return path;
 }
 
+/** The window's colour before the page is drawn: the chosen look's background, so it never flashes the other one. */
+function windowBackground(): string {
+  let theme: unknown;
+  try {
+    theme = JSON.parse(readFileSync(SETTINGS_FILE(), 'utf8'))?.layout?.theme;
+  } catch {}
+  const light = theme === 'light' || (theme !== 'dark' && !nativeTheme.shouldUseDarkColors);
+  return light ? '#eef0f3' : '#121316';
+}
+
 function createWindow() {
   win = new BrowserWindow({
     width: 1400,
     height: 900,
     minWidth: 1000,
     minHeight: 640,
-    backgroundColor: '#121316',
+    backgroundColor: windowBackground(),
     title: 'Ba-da-boom',
     show: false,
     webPreferences: {
