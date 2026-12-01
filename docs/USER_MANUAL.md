@@ -1,12 +1,12 @@
 # Ba-da-boom User Manual
 
-For version 0.1.3. An editable copy of this manual is kept as a Claude doc; this file is the copy that ships with the source.
+For version 0.1.4. An editable copy of this manual is kept as a Claude doc; this file is the copy that ships with the source.
 
-**Contents:** [1. Welcome](#1-welcome) · [2. Getting started](#2-getting-started) · [3. Making beats](#3-making-beats) · [4. Sounds](#4-sounds) · [5. Beat tools](#5-beat-tools) · [6. Playing live](#6-playing-live) · [7. Saving, exporting and updates](#7-saving-exporting-and-updates) · [8. The VST3 and CLAP plugin](#8-the-vst3-and-clap-plugin) · [9. How-tos](#9-how-tos) · [10. Keyboard shortcuts and troubleshooting](#10-keyboard-shortcuts-and-troubleshooting) · [11. Glossary](#11-glossary) · [12. Index](#12-index)
+**Contents:** [1. Welcome](#1-welcome) · [2. Getting started](#2-getting-started) · [3. Making beats](#3-making-beats) · [4. Sounds](#4-sounds) · [5. Beat tools](#5-beat-tools) · [6. Playing live](#6-playing-live) · [7. Saving, exporting, sharing and updates](#7-saving-exporting-sharing-and-updates) · [8. The VST3 and CLAP plugin](#8-the-vst3-and-clap-plugin) · [9. How-tos](#9-how-tos) · [10. Keyboard shortcuts and troubleshooting](#10-keyboard-shortcuts-and-troubleshooting) · [11. Glossary](#11-glossary) · [12. Index](#12-index)
 
 ## 1. Welcome
 
-Ba-da-boom is a drum machine for Windows: pick a beat, press Space to play it, then make it yours. This manual covers version 0.1.3.
+Ba-da-boom is a drum machine for Windows: pick a beat, press Space to play it, then make it yours. This manual covers version 0.1.4.
 
 What it can do:
 
@@ -15,7 +15,7 @@ What it can do:
 - Write beats for you in 16 kinds of music, finish a beat you started, add fills and make it feel human.
 - Build the drums for a whole track, with intro, verses, choruses, builds, breaks, fills and an outro.
 - Play live on pads with the mouse, the computer keyboard or a MIDI controller.
-- Export a WAV mix, one WAV per track (stems) or a MIDI file.
+- Start a project from a template, export a WAV mix, one WAV per track (stems) or a MIDI file, and share beats as a short code, link or file.
 - Run inside your music software (DAW) as a VST3 or CLAP plugin.
 
 How to use this manual: sections 2 to 8 explain each part of the app. Section 9 has short step-by-step how-tos, such as switching between dark and light mode. Section 10 lists keyboard shortcuts and fixes for common problems. The glossary explains the words used, and the index at the end points you to the right section.
@@ -26,13 +26,13 @@ Tip: rest the mouse on almost any button or slider in the app and a short note p
 
 ### Installing
 
-Download `Ba-da-boom-Setup-0.1.3-x64-unsigned.exe` from the [0.1.3 release page](https://github.com/theappreview1277-blip/ba-da-boom/releases/tag/v0.1.3) and double-click it. It installs for your Windows user only and needs no administrator rights. The app goes in `%LOCALAPPDATA%\Programs\Ba-da-boom`, and the VST3 and CLAP plugins go where your music software looks for them. Start Ba-da-boom from the Start menu.
+Download `Ba-da-boom-Setup-0.1.4-x64-unsigned.exe` from the [releases page](https://github.com/theappreview1277-blip/ba-da-boom/releases/latest) and double-click it. It installs for your Windows user only and needs no administrator rights. The app goes in `%LOCALAPPDATA%\Programs\Ba-da-boom`, and the VST3 and CLAP plugins go where your music software looks for them. Start Ba-da-boom from the Start menu. The installer also lets Windows open .badaboom projects, .bdbeat beat files and badaboom:// beat links in the app.
 
 The installer is not code-signed yet, so Windows may show "Windows protected your PC". Click **More info**, then **Run anyway**. This only happens the first time.
 
 Once installed, the app keeps itself up to date (see section 7).
 
-To uninstall, open Windows **Settings → Apps → Installed apps → Ba-da-boom**. This removes the app and both plugins. Your settings and projects are kept.
+To uninstall, open Windows **Settings → Apps → Installed apps → Ba-da-boom**. This removes the app, both plugins and the beat link handler. Your settings and projects are kept.
 
 ### Where your things are kept
 
@@ -45,11 +45,12 @@ To uninstall, open Windows **Settings → Apps → Installed apps → Ba-da-boom
 
 ### First launch
 
-A short splash screen shows while the app loads. Then the Welcome screen gives three ways in:
+A short splash screen shows while the app loads. Then the Welcome screen gives four ways in:
 
 - **Browse the Beat library** opens the library of named beats under the grid.
 - **Start with this beat** closes the Welcome screen and keeps the beat on screen.
 - **Open a project…** opens a beat you saved before.
+- **Start from a template…** opens the template picker (see section 7).
 
 You can bring the Welcome screen back any time from **About → Welcome screen**.
 
@@ -57,7 +58,7 @@ You can bring the Welcome screen back any time from **About → Welcome screen**
 
 | Area | Where | What it is for |
 | --- | --- | --- |
-| Top bar | Across the top | New, Open, Save, Save as, Export; Undo and Redo; Play, tempo (BPM), Tap, Swing, Click (metronome) and Master level; Settings (gear) and About |
+| Top bar | Across the top | New (from a template), Open, Save, Save as, Export, Share; Undo and Redo; Play, tempo (BPM), Tap, Swing, Click (metronome) and Master level; Settings (gear) and About |
 | Pattern bar | Above the grid | Your patterns, each with a small picture of its beat. Copy, Paste, Duplicate, Rename, Clear and Remove sit here |
 | Song bar | Next to the patterns | The order the patterns play in when Song mode is on |
 | Grid | Middle | One row per track (drum sound), one square per step. Lit squares play |
@@ -221,7 +222,7 @@ Press **P** (or the performance button in the top bar) for a big, simple screen 
 
 Click **Tap** (or press **T**) in time with the music and the tempo follows. You can also type a tempo from 20 to 300 BPM, or use the arrow keys or mouse wheel on it (hold Shift for steps of 10).
 
-## 7. Saving, exporting and updates
+## 7. Saving, exporting, sharing and updates
 
 ### Saving and opening
 
@@ -246,6 +247,28 @@ If the project has a song, choose whether to export the current **Pattern** (and
 
 Shortly after it starts, the app checks for a newer version. If there is one, a note appears in the corner of the window: click **Download**, then **Restart now** to install it (or **Later**, and it installs when the app next closes). To check yourself, open **About** and click **Check for updates**.
 
+### Templates
+
+**New** in the top bar opens the template picker, so every new project starts from something:
+
+- **Starter beat**: the simple beat a new project always started with.
+- **Empty**: nothing switched on, with the factory kit on all 16 tracks.
+- **17 beat templates**: each puts four variations of a beat on patterns A to D, at its own tempo, with the factory kit. A small picture shows each beat.
+
+**My templates** holds your own. To make one, set up a project you like, type a name under **Save this project as a template** and click **Save template**. It keeps the project's sounds, patterns, song and mixer settings. **Remove** deletes a template you no longer want.
+
+### Sharing a beat
+
+Click **Share** in the top bar. You can send a beat three ways:
+
+- **Copy code**: a short piece of text starting with BDB1-. Paste it into any message.
+- **Copy link**: a badaboom:// link. Clicking it opens the beat in Ba-da-boom straight away.
+- **Save as beat file…**: a small .bdbeat file to attach or send.
+
+To open a beat someone sent you, paste the code or link into **Open a beat someone sent you** in the Share window and click **Open beat**. You can also click the link, or double-click the .bdbeat file (or open it with **Ctrl+O**).
+
+Kit and factory sounds travel by name, and a missing drum machine kit downloads by itself. Sounds you imported can't go in a code: the Share window names those tracks, and they play the factory sound instead. To send your own samples too, save the project and send its whole folder.
+
 ## 8. The VST3 and CLAP plugin
 
 Ba-da-boom also runs inside music software (a DAW) such as REAPER, FL Studio, Ableton Live, Cubase or Bitwig, as a VST3 or CLAP instrument. The plugin shows the same screen as the app and plays your beat in time with the DAW. It has been tested in REAPER.
@@ -265,7 +288,7 @@ The app's installer copies the plugins for you, into your own plugin folders (`%
 - **Outputs**: a stereo mix plus 16 separate stereo outputs (34 channels in all), one per track, for mixing each drum on its own channel in the DAW.
 - **MIDI**: notes sent into the plugin play the pads. The plugin also sends the beat out as MIDI notes (one note per pad, channel 10) so you can drive other instruments.
 - **DAW controls**: master volume, play the song, pattern, send MIDI, and a mute and volume for each track can be automated in the DAW.
-- **Sounds**: kits, synths, effects, delay and reverb play as in the app. Sounds you imported in the app play in the plugin too. The plugin keeps its own list of sample folders.
+- **Sounds**: kits, synths, effects, delay and reverb play as in the app. Sounds you imported in the app play in the plugin too. The plugin keeps its own list of sample folders. New and Share work in the plugin too: a template becomes the DAW project's beat, and Share makes a code or a .bdbeat file. There is no Copy link in the plugin, because a badaboom:// link opens the app, not the plugin.
 
 ## 9. How-tos
 
@@ -369,6 +392,27 @@ Start the app again. When it asks **Recover unsaved work?**, click **Recover**.
 
 When the update note appears in the corner, click **Download**, then **Restart now**. Or open **About** and click **Check for updates**.
 
+### 9.19 Start a new project from a template
+
+1. Click **New** in the top bar.
+2. Pick **Starter beat**, **Empty**, one of the beat templates, or one of **My templates**.
+3. Press **Space** to hear it. Patterns A to D hold four variations of a beat template.
+
+### 9.20 Save your own template
+
+1. Set up a project the way you like to start: kit, sounds, mixer, patterns.
+2. Click **New**, type a name under **Save this project as a template** and click **Save template**.
+3. Next time, it is under **My templates** in the **New** window.
+
+### 9.21 Share a beat with someone
+
+1. Click **Share** in the top bar.
+2. Click **Copy code** or **Copy link** and paste it into a message, or click **Save as beat file…** and send the file.
+
+### 9.22 Open a beat someone sent you
+
+Click the badaboom:// link, or double-click the .bdbeat file. For a code, click **Share**, paste it into **Open a beat someone sent you**, then click **Open beat**.
+
 ## 10. Keyboard shortcuts and troubleshooting
 
 ### Keyboard shortcuts
@@ -400,7 +444,7 @@ Click **? Keyboard shortcuts** in the bottom-right corner, or press **?** or **F
 | Ctrl+Delete | Remove the pattern |
 | Alt+Left / Alt+Right | Move the pattern earlier / later |
 | Ctrl+S / Ctrl+Shift+S | Save / save as |
-| Ctrl+O | Open a project |
+| Ctrl+O | Open a project or a .bdbeat file |
 | Ctrl+E | Export WAV, stems or MIDI |
 
 While **Keys play pads** is on, the pad letters play drums instead of their shortcuts.
@@ -420,6 +464,8 @@ While **Keys play pads** is on, the pad letters play drums instead of their shor
 | The grid is too small | Click **Hide** on the tools or Sounds list, or press **P** for the performance view |
 | The app closed unexpectedly | Start it again and click **Recover** |
 | The plugin is not in my DAW | Check the plugin files are in `%LOCALAPPDATA%\Programs\Common\VST3` and `\CLAP`, and that those folders are in the DAW's plugin paths, then rescan. Close the DAW before reinstalling the app |
+| A shared beat plays different sounds | Sounds the sender imported can't travel in a code, so those tracks play the factory sound. Ask them to send the saved project folder instead |
+| A badaboom:// link doesn't open the app | Install Ba-da-boom 0.1.4 or later, which registers the link with Windows |
 | Something else went wrong | Open **About → Show error log** and send the log to the developer |
 
 ## 11. Glossary
@@ -430,6 +476,9 @@ While **Keys play pads** is on, the pad letters play drums instead of their shor
 | Audition | Hear a sound on its own before using it |
 | Band-pass | A filter that keeps only a middle band of the tone |
 | Bar | One count of four beats; 16 steps in Ba-da-boom |
+| Beat code | A short piece of text starting with BDB1- that holds a whole beat, for sharing |
+| Beat file (.bdbeat) | A small file holding a beat code. Double-click it to open the beat |
+| Beat link | A badaboom:// link holding a beat code. Clicking it opens the beat in the app |
 | Bit crush | An effect that makes the sound rougher and more digital |
 | BPM | Beats per minute: the speed (tempo) of the beat |
 | Break | A section where the beat thins out or drops away, before it comes back. Also a famous drum loop, such as the Amen break |
@@ -483,6 +532,7 @@ While **Keys play pads** is on, the pad letters play drums instead of their shor
 | Swing | Delaying every other step slightly for a bouncy, shuffled feel. 50% is straight |
 | Synth | A sound made electronically rather than recorded |
 | Take | One version of a section. New take gives fresh beats for it |
+| Template | A starting point for a new project, built in or saved by you |
 | Tempo | The speed of the music, in BPM |
 | Theme | The app's colours: dark, light or the same as Windows |
 | Track | One row of the grid, playing one sound |
@@ -497,15 +547,16 @@ Topics from A to Z. Click a number to jump to that section; numbers such as 9.1 
 
 **A**
 
-- About window: [2](#2-getting-started), [7](#7-saving-exporting-and-updates)
+- About window: [2](#2-getting-started), [7](#7-saving-exporting-sharing-and-updates)
 - Acoustic Kit: [4](#4-sounds)
 - Amen break: [5](#5-beat-tools), [9.2](#92-load-a-classic-beat-and-play-it)
 - Arrow keys: [3](#3-making-beats), [10](#10-keyboard-shortcuts-and-troubleshooting)
 - Auditioning sounds: [4](#4-sounds)
-- Autosave: [7](#7-saving-exporting-and-updates), [9.17](#917-get-work-back-after-a-crash)
+- Autosave: [7](#7-saving-exporting-sharing-and-updates), [9.17](#917-get-work-back-after-a-crash)
 
 **B**
 
+- Beat codes, links and .bdbeat files: [7](#7-saving-exporting-sharing-and-updates), [9.21](#921-share-a-beat-with-someone), [9.22](#922-open-a-beat-someone-sent-you)
 - Beat intelligence: [5](#5-beat-tools), [9.5](#95-add-a-drum-fill), [9.8](#98-make-a-beat-feel-more-human)
 - Beat library: [5](#5-beat-tools), [9.2](#92-load-a-classic-beat-and-play-it)
 - BPM (tempo): [6](#6-playing-live), [9.9](#99-change-the-speed-and-swing)
@@ -514,13 +565,13 @@ Topics from A to Z. Click a number to jump to that section; numbers such as 9.1 
 **C**
 
 - Chance (probability): [3](#3-making-beats)
-- Check for updates: [7](#7-saving-exporting-and-updates), [9.18](#918-update-the-app)
+- Check for updates: [7](#7-saving-exporting-sharing-and-updates), [9.18](#918-update-the-app)
 - Choke groups: [4](#4-sounds)
 - CLAP plugin: [8](#8-the-vst3-and-clap-plugin), [9.13](#913-use-ba-da-boom-in-your-daw)
 - CLIP light: [2](#2-getting-started), [10](#10-keyboard-shortcuts-and-troubleshooting)
 - Complete my beat: [5](#5-beat-tools)
 - Copy and paste: [3](#3-making-beats), [10](#10-keyboard-shortcuts-and-troubleshooting)
-- Crash recovery: [7](#7-saving-exporting-and-updates), [9.17](#917-get-work-back-after-a-crash)
+- Crash recovery: [7](#7-saving-exporting-sharing-and-updates), [9.17](#917-get-work-back-after-a-crash)
 
 **D**
 
@@ -533,7 +584,7 @@ Topics from A to Z. Click a number to jump to that section; numbers such as 9.1 
 - Effects: [4](#4-sounds)
 - Error log: [10](#10-keyboard-shortcuts-and-troubleshooting)
 - Euclidean rhythms: [5](#5-beat-tools)
-- Exporting: [7](#7-saving-exporting-and-updates), [9.11](#911-export-your-beat-as-an-audio-file), [9.12](#912-export-each-drum-separately-for-a-daw)
+- Exporting: [7](#7-saving-exporting-sharing-and-updates), [9.11](#911-export-your-beat-as-an-audio-file), [9.12](#912-export-each-drum-separately-for-a-daw)
 
 **F**
 
@@ -576,18 +627,19 @@ Topics from A to Z. Click a number to jump to that section; numbers such as 9.1 
 - Master volume: [2](#2-getting-started), [4](#4-sounds)
 - Metronome: [2](#2-getting-started), [10](#10-keyboard-shortcuts-and-troubleshooting)
 - MIDI controllers: [6](#6-playing-live), [10](#10-keyboard-shortcuts-and-troubleshooting)
-- MIDI export: [7](#7-saving-exporting-and-updates), [9.12](#912-export-each-drum-separately-for-a-daw)
+- MIDI export: [7](#7-saving-exporting-sharing-and-updates), [9.12](#912-export-each-drum-separately-for-a-daw)
 - Missing sounds: [4](#4-sounds), [10](#10-keyboard-shortcuts-and-troubleshooting)
 - Mixer: [4](#4-sounds)
 - Mute and solo: [3](#3-making-beats), [4](#4-sounds)
 
 **N**
 
+- New project: [7](#7-saving-exporting-sharing-and-updates), [9.19](#919-start-a-new-project-from-a-template)
 - New take: [3](#3-making-beats), [9.4](#94-build-a-whole-track-with-intro-breaks-and-outro)
 
 **O**
 
-- Opening projects: [7](#7-saving-exporting-and-updates)
+- Opening projects: [7](#7-saving-exporting-sharing-and-updates)
 
 **P**
 
@@ -611,16 +663,17 @@ Topics from A to Z. Click a number to jump to that section; numbers such as 9.1 
 **S**
 
 - Samples (your own sounds): [4](#4-sounds), [9.7](#97-use-your-own-sounds)
-- Saving: [7](#7-saving-exporting-and-updates)
+- Saving: [7](#7-saving-exporting-sharing-and-updates)
 - Sections: [3](#3-making-beats), [9.4](#94-build-a-whole-track-with-intro-breaks-and-outro)
 - Seed: [3](#3-making-beats), [5](#5-beat-tools)
 - Settings: [6](#6-playing-live), [9.1](#91-switch-between-dark-and-light-mode), [9.15](#915-choose-which-speakers-or-headphones-to-use)
 - SmartScreen warning: [2](#2-getting-started), [10](#10-keyboard-shortcuts-and-troubleshooting)
+- Sharing beats: [7](#7-saving-exporting-sharing-and-updates), [9.21](#921-share-a-beat-with-someone), [9.22](#922-open-a-beat-someone-sent-you)
 - Song mode: [3](#3-making-beats), [9.10](#910-put-patterns-in-order-as-a-song)
 - Sound output (sound card): [9.15](#915-choose-which-speakers-or-headphones-to-use), [10](#10-keyboard-shortcuts-and-troubleshooting)
 - Sound panel: [4](#4-sounds)
 - Sounds like: [5](#5-beat-tools)
-- Stems: [7](#7-saving-exporting-and-updates), [9.12](#912-export-each-drum-separately-for-a-daw)
+- Stems: [7](#7-saving-exporting-sharing-and-updates), [9.12](#912-export-each-drum-separately-for-a-daw)
 - Step lane: [3](#3-making-beats)
 - Strudel drum machines: [4](#4-sounds), [9.6](#96-change-the-drum-kit)
 - Swing: [9.9](#99-change-the-speed-and-swing)
@@ -629,6 +682,7 @@ Topics from A to Z. Click a number to jump to that section; numbers such as 9.1 
 **T**
 
 - Tap tempo: [6](#6-playing-live), [9.9](#99-change-the-speed-and-swing)
+- Templates: [7](#7-saving-exporting-sharing-and-updates), [9.19](#919-start-a-new-project-from-a-template), [9.20](#920-save-your-own-template)
 - Theme (dark, light, Windows): [9.1](#91-switch-between-dark-and-light-mode)
 - Timing: [3](#3-making-beats), [5](#5-beat-tools)
 - Troubleshooting: [10](#10-keyboard-shortcuts-and-troubleshooting)
@@ -637,7 +691,7 @@ Topics from A to Z. Click a number to jump to that section; numbers such as 9.1 
 
 - Undo and redo: [10](#10-keyboard-shortcuts-and-troubleshooting)
 - Uninstalling: [2](#2-getting-started)
-- Updates: [7](#7-saving-exporting-and-updates), [9.18](#918-update-the-app)
+- Updates: [7](#7-saving-exporting-sharing-and-updates), [9.18](#918-update-the-app)
 
 **V**
 
@@ -648,6 +702,6 @@ Topics from A to Z. Click a number to jump to that section; numbers such as 9.1 
 **W**
 
 - Where your things are kept: [2](#where-your-things-are-kept)
-- WAV export: [7](#7-saving-exporting-and-updates), [9.11](#911-export-your-beat-as-an-audio-file)
+- WAV export: [7](#7-saving-exporting-sharing-and-updates), [9.11](#911-export-your-beat-as-an-audio-file)
 - Welcome screen: [2](#2-getting-started)
 - Whole track: [3](#3-making-beats), [9.4](#94-build-a-whole-track-with-intro-breaks-and-outro)
