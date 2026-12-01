@@ -4,6 +4,8 @@ import { allowSending, call, inPlugin, onProjectReplaced } from '../plugin/bridg
 import { useCallback, useEffect, useRef } from 'react';
 import { newProject } from '../model/defaults';
 import { parseProject, serializeProject } from '../model/serialize';
+import { decodeBeat, findBeatCode } from '../model/share';
+import { kitLabel } from '../model/kits';
 import type { Project } from '../model/types';
 import type { UpdateState } from '../main/ipc';
 import { desktop } from './desktop';
@@ -61,34 +63,73 @@ export function useFiles(ctx: AppCtx, opts: FileOptions) {
     [dispatch, notify, fail, projectRef, stateRef],
   );
 
-  /** Open a project: the one Windows handed over (`path`), or one picked in the Open dialog. */
+  /**
+   * Open a shared beat from text holding its code (a code, a badaboom:// link or a .bdbeat file).
+   * Drum machine kits its sounds come from are put in the sample pool first, downloading them if needed.
+   */
+  const openBeat = useCallback(
+    async (text: string) => {
+      try {
+        const { project, kits } = await decodeBeat(text);
+        const failedKits: string[] = [];
+        for (const k of kits) {
+          try {
+            const r = await desktop.kitDownload(k);
+            if (r.failed) failedKits.push(kitLabel(k));
+          } catch {
+            failedKits.push(kitLabel(k));
+          }
+        }
+        await stop();
+        dispatch({ type: 'load', project, path: null, saved: true });
+        (window as any).__lastOpenedBeat = { kits, failedKits };
+        notify(
+          `Opened the shared beat "${project.name}" (${Math.round(project.bpm)} BPM). Save it to keep it.` +
+            (failedKits.length ? ` Some sounds of ${failedKits.join(', ')} could not be loaded; those tracks are marked "missing".` : ''),
+        );
+      } catch (e) {
+        fail(`Could not open the beat: ${e instanceof Error ? e.message : e}`);
+      }
+    },
+    [dispatch, notify, fail, stop],
+  );
+
+  /** Open a project: the one Windows handed over (`path`, or a beat link), or one picked in the Open dialog. */
   const open = useCallback(
     async (path?: string) => {
+      if (path && /^badaboom:/i.test(path)) return openBeat(path);
       try {
         const res = await desktop.openProject(path);
-        if (res) {
-          await stop();
-          loadText(res.text, res.path, true, res.missing);
-        }
+        if (!res) return;
+        // A .bdbeat file holds a beat code rather than a project.
+        if (!res.text.trimStart().startsWith('{') && findBeatCode(res.text)) return openBeat(res.text);
+        await stop();
+        loadText(res.text, res.path, true, res.missing);
       } catch (e) {
         fail(`Open failed: ${e instanceof Error ? e.message : e}`);
       }
     },
-    [loadText, fail, stop],
+    [loadText, fail, stop, openBeat],
   );
 
-  const newDoc = useCallback(async () => {
-    await stop();
-    dispatch({ type: 'load', project: newProject(), path: null, saved: true });
-  }, [dispatch, stop]);
+  /** Start a new project: the starter beat, or the given one (from a template). */
+  const newDoc = useCallback(
+    async (next?: Project) => {
+      await stop();
+      dispatch({ type: 'load', project: { ...(next ?? newProject()), name: 'Untitled' }, path: null, saved: true });
+    },
+    [dispatch, stop],
+  );
 
+  /** New, Open or a shared beat, after asking about unsaved changes. */
   const guarded = useCallback(
-    (then: 'new' | 'open', path?: string) => {
-      if (stateRef.current.savedProject !== projectRef.current) setModal({ kind: 'unsaved', then, path });
-      else if (then === 'new') newDoc();
+    (then: 'new' | 'open' | 'beat', path?: string, next?: Project) => {
+      if (stateRef.current.savedProject !== projectRef.current) setModal({ kind: 'unsaved', then, path, next });
+      else if (then === 'new') newDoc(next);
+      else if (then === 'beat') openBeat(path ?? '');
       else open(path);
     },
-    [newDoc, open, setModal, projectRef, stateRef],
+    [newDoc, open, openBeat, setModal, projectRef, stateRef],
   );
   const restartToUpdate = useCallback(async () => {
     await desktop.autosaveWrite(serializeProject(projectRef.current)).catch(() => {});
@@ -100,13 +141,14 @@ export function useFiles(ctx: AppCtx, opts: FileOptions) {
 
   /** After "Save changes?": go on with what was asked (close, update, new or open). */
   const proceed = useCallback(
-    async (then: 'close' | 'new' | 'open' | 'update', path?: string) => {
+    async (then: 'close' | 'new' | 'open' | 'beat' | 'update', path?: string, next?: Project) => {
       if (then === 'close') await desktop.closeReady();
       else if (then === 'update') await desktop.updateInstall();
-      else if (then === 'new') newDoc();
+      else if (then === 'new') newDoc(next);
+      else if (then === 'beat') openBeat(path ?? '');
       else open(path);
     },
-    [newDoc, open],
+    [newDoc, open, openBeat],
   );
 
   // --- autosave and recovery, and project files opened from Windows ---
@@ -158,5 +200,5 @@ export function useFiles(ctx: AppCtx, opts: FileOptions) {
     return () => window.clearInterval(id);
   }, [projectRef]);
 
-  return { loadText, save, open, newDoc, guarded, restartToUpdate, proceed };
+  return { loadText, save, open, openBeat, newDoc, guarded, restartToUpdate, proceed };
 }

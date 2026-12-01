@@ -55,6 +55,14 @@ folders, `%LOCALAPPDATA%\Programs\Common\VST3` and `%LOCALAPPDATA%\Programs\Comm
 The plugin shares the app's sample pool (`%APPDATA%\Ba-da-boom\sample-pool`), so beats with
 imported sounds play in both.
 
+## Templates and shared beats
+
+New and Share work in the plugin's screen as in the app. A template becomes the host's
+project. The plugin keeps its own templates in its settings file. Share makes a beat code
+and can save it as a `.bdbeat` file. A pasted code opens in the plugin, and any kit sounds it
+uses are fetched as when a kit is picked. There is no Copy link here, because a
+`badaboom://` link opens the app, not the plugin.
+
 ## Kits and sample folders
 
 The screen's kits and sample folders work as in the app. Kit files come from the app's kit

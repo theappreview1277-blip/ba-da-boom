@@ -1,4 +1,5 @@
 // Shared between main, preload and renderer. Types and channel names only.
+import type { UserTemplate } from '../model/templates';
 
 export const CHANNELS = {
   importSample: 'bdb:import-sample',
@@ -8,6 +9,7 @@ export const CHANNELS = {
   autosaveRecover: 'bdb:autosave-recover',
   saveWav: 'bdb:save-wav',
   saveMidi: 'bdb:save-midi',
+  saveBeat: 'bdb:save-beat',
   saveStems: 'bdb:save-stems',
   appInfo: 'bdb:app-info',
   showInFolder: 'bdb:show-in-folder',
@@ -146,6 +148,8 @@ export interface Settings {
   sound: SoundSettings;
   /** The welcome screen has been seen, so it is not shown at start-up any more. */
   welcomed?: boolean;
+  /** The user's own project templates, newest first. */
+  templates?: UserTemplate[];
 }
 
 export interface FolderListing {
@@ -173,6 +177,8 @@ export interface DesktopApi {
   autosaveRecover(): Promise<OpenResult | null>;
   saveWav(name: string, bytes: Uint8Array): Promise<string | null>;
   saveMidi(name: string, bytes: Uint8Array): Promise<string | null>;
+  /** Saves a beat code as a small .bdbeat file; returns its path, or null if cancelled. */
+  saveBeat(name: string, code: string): Promise<string | null>;
   /** Asks for a folder, writes the files into a new "<name> stems" folder there and returns its path. */
   saveStems(name: string, files: { name: string; bytes: Uint8Array }[]): Promise<string | null>;
   appInfo(): Promise<AppInfo>;
@@ -184,7 +190,7 @@ export interface DesktopApi {
   onKitProgress(cb: (p: KitProgress) => void): void;
   settingsGet(): Promise<Settings>;
   /** Changes favourites and/or layout; returns the stored settings. */
-  settingsSet(patch: Partial<Pick<Settings, 'favourites' | 'layout' | 'sound' | 'welcomed'>>): Promise<Settings>;
+  settingsSet(patch: Partial<Pick<Settings, 'favourites' | 'layout' | 'sound' | 'welcomed' | 'templates'>>): Promise<Settings>;
   /** Asks for a folder and adds it to the browser. Null if cancelled. */
   folderAdd(): Promise<FolderListing | null>;
   folderRemove(path: string): Promise<void>;
@@ -196,9 +202,12 @@ export interface DesktopApi {
   closeReady(): Promise<void>;
   /** The renderer is asking the user about unsaved changes; don't force-close. */
   closePending(): Promise<void>;
-  /** The project file Windows asked the app to open at start-up (once), or null. */
+  /**
+   * What Windows asked the app to open at start-up (once): a project or .bdbeat file's path,
+   * or a badaboom:// beat link. Null if nothing.
+   */
   launchFile(): Promise<string | null>;
-  /** A project file double-clicked while the app is already open. */
+  /** A project file, beat file or beat link opened while the app is already open. */
   onOpenFile(cb: (path: string) => void): void;
   /** Write a line to the error log. */
   log(level: 'info' | 'warn' | 'error', message: string): Promise<void>;

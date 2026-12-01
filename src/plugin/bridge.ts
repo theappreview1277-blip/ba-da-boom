@@ -196,6 +196,9 @@ export const pluginApi: DesktopApi = {
   async saveMidi(name, bytes) {
     return call('saveFile', { name, ext: 'mid', data: toBase64(bytes) });
   },
+  async saveBeat(name, code) {
+    return call('saveFile', { name, ext: 'bdbeat', data: toBase64(new TextEncoder().encode(code)) });
+  },
   async saveStems(name, files) {
     return call('saveStems', { name, files: files.map((f) => ({ name: f.name, data: toBase64(f.bytes) })) });
   },

@@ -26,6 +26,7 @@ interface TopBarProps {
   onOpen: () => void;
   onSave: (saveAs: boolean) => void;
   onExport: () => void;
+  onShare: () => void;
   onUndo: () => void;
   onRedo: () => void;
   onPlay: () => void;
@@ -75,11 +76,12 @@ export function TopBar(props: TopBarProps) {
         <span className="lbl">Ba-da-boom</span>
       </div>
       <div className="group" role="toolbar" aria-label="File">
-        <button className="tb" onClick={props.onNew} title="New project" aria-label="New"><Icon name="new" /><span className="lbl">New</span></button>
+        <button className="tb" onClick={props.onNew} title="New project: start from a template" aria-label="New"><Icon name="new" /><span className="lbl">New</span></button>
         <button className="tb" onClick={props.onOpen} title="Open project (Ctrl+O)" aria-label="Open"><Icon name="open" /><span className="lbl">Open</span></button>
         <button className="tb" onClick={() => props.onSave(false)} title="Save (Ctrl+S)" aria-label="Save"><Icon name="save" /><span className="lbl">Save</span></button>
         <button className="tb" onClick={() => props.onSave(true)} title="Save as (Ctrl+Shift+S)" aria-label="Save as"><Icon name="saveAs" /><span className="lbl">Save as</span></button>
         <button className="tb" onClick={props.onExport} title="Export WAV, stems or MIDI (Ctrl+E)" aria-label="Export WAV"><Icon name="export" /><span className="lbl">Export WAV</span></button>
+        <button className="tb" onClick={props.onShare} title="Share a beat as a code, link or small file, or open one someone sent" aria-label="Share"><Icon name="share" /><span className="lbl">Share</span></button>
       </div>
       <div className="group" role="toolbar" aria-label="Edit">
         <button className="tb" onClick={props.onUndo} disabled={!props.canUndo} title="Undo (Ctrl+Z)" aria-label="Undo"><Icon name="undo" /><span className="lbl">Undo</span></button>

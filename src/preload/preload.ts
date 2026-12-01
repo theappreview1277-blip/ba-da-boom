@@ -11,6 +11,7 @@ const api: DesktopApi = {
   autosaveRecover: () => ipcRenderer.invoke(CHANNELS.autosaveRecover),
   saveWav: (name, bytes) => ipcRenderer.invoke(CHANNELS.saveWav, name, bytes),
   saveMidi: (name, bytes) => ipcRenderer.invoke(CHANNELS.saveMidi, name, bytes),
+  saveBeat: (name, code) => ipcRenderer.invoke(CHANNELS.saveBeat, name, code),
   saveStems: (name, files) => ipcRenderer.invoke(CHANNELS.saveStems, name, files),
   appInfo: () => ipcRenderer.invoke(CHANNELS.appInfo),
   showInFolder: (path) => ipcRenderer.invoke(CHANNELS.showInFolder, path),

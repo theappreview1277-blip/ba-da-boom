@@ -10,7 +10,8 @@ import { pathToFileURL } from 'node:url';
 import { downloadKit, kitList } from './kits';
 import { cleanSettings, readSettings, resolveInFolder, scanFolder } from './library';
 import { CHANNELS, type OpenResult, type SaveRequest, type SaveResult, type Settings } from './ipc';
-import { projectFileFromArgs } from './launch';
+import { beatLinkFromArgs, projectFileFromArgs } from './launch';
+import { cleanUserTemplates } from '../model/templates';
 import { initLog, log, logFile, rateLimiter } from './log';
 import { COMPRESSED_FILE } from '../model/audioFiles';
 import { Updates } from './updates';
@@ -23,6 +24,7 @@ const SETTINGS_FILE = () => join(userDir(), 'settings.json');
 const AUTOSAVE_FILE = () => join(userDir(), 'autosave', 'autosave.badaboom');
 const SESSION_LOCK = () => join(userDir(), 'autosave', 'session.lock');
 const PROJECT_EXT = 'badaboom';
+const BEAT_EXT = 'bdbeat';
 const MAX_SAMPLE_BYTES = 200 * 1024 * 1024;
 
 protocol.registerSchemesAsPrivileged([
@@ -105,6 +107,12 @@ const allowedOpenPaths = new Set<string>();
 let launchFile: string | null = null;
 
 function acceptLaunchFile(argv: readonly string[], cwd: string): string | null {
+  // A beat link carries its beat in the link itself; the renderer reads it, nothing is opened from disk.
+  const link = beatLinkFromArgs(argv);
+  if (link) {
+    log('info', 'main', 'Opening a beat link from Windows');
+    return link;
+  }
   const path = projectFileFromArgs(argv, cwd);
   if (!path) return null;
   if (!existsSync(path)) {
@@ -251,12 +259,18 @@ function registerIpc() {
     if (!path) {
       const r = await dialog.showOpenDialog(win!, {
         title: 'Open project',
-        filters: [{ name: 'Ba-da-boom project', extensions: [PROJECT_EXT] }],
+        filters: [
+          { name: 'Ba-da-boom project or beat', extensions: [PROJECT_EXT, BEAT_EXT] },
+          { name: 'Ba-da-boom project', extensions: [PROJECT_EXT] },
+          { name: 'Shared beat', extensions: [BEAT_EXT] },
+        ],
         properties: ['openFile'],
       });
       if (r.canceled || !r.filePaths[0]) return null;
       path = r.filePaths[0];
     }
+    // A beat file is a few KB of text; anything much bigger isn't one.
+    if (path.toLowerCase().endsWith(`.${BEAT_EXT}`) && (await fs.stat(path)).size > 2_000_000) throw new Error('That is not a Ba-da-boom beat file.');
     const text = await fs.readFile(path, 'utf8');
     // Bring the project's collected samples into the pool so they can be played.
     const samplesDir = join(dirname(path), 'samples');
@@ -349,6 +363,18 @@ function registerIpc() {
     return r.filePath;
   });
 
+  ipcMain.handle(CHANNELS.saveBeat, async (_e, name: unknown, code: unknown) => {
+    if (typeof name !== 'string' || typeof code !== 'string' || !/^BDB1-[A-Za-z0-9_-]+$/.test(code) || code.length > 1_000_000) throw new Error('bad request');
+    const r = await dialog.showSaveDialog(win!, {
+      title: 'Save beat file',
+      defaultPath: join(app.getPath('documents'), `${safeName(name) ?? 'beat'}.${BEAT_EXT}`),
+      filters: [{ name: 'Shared beat', extensions: [BEAT_EXT] }],
+    });
+    if (r.canceled || !r.filePath) return null;
+    await atomicWrite(r.filePath, `${code}\n`);
+    return r.filePath;
+  });
+
   ipcMain.handle(CHANNELS.saveStems, async (_e, name: unknown, files: unknown) => {
     if (typeof name !== 'string' || !Array.isArray(files) || files.length === 0 || files.length > 64) throw new Error('bad request');
     const list = files.map((f) => {
@@ -416,6 +442,7 @@ function registerIpc() {
       ...(patch?.layout && typeof patch.layout === 'object' ? { layout: { ...s.layout, ...patch.layout } } : {}),
       ...(patch?.sound && typeof patch.sound === 'object' ? { sound: { ...s.sound, ...patch.sound } } : {}),
       ...(typeof patch?.welcomed === 'boolean' ? { welcomed: patch.welcomed } : {}),
+      ...(Array.isArray(patch?.templates) ? { templates: cleanUserTemplates(patch.templates) } : {}),
     })),
   );
   ipcMain.handle(CHANNELS.folderAdd, async () => {
