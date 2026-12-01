@@ -496,6 +496,10 @@ export async function run(t, { limitDb = Number(process.env.BDB_PARITY_DB ?? -50
       const pooled = /([0-9a-f]{32}\.wav)$/.exec(c.folderAssigned ?? '')?.[1];
       const collected = pooled ? join(sampleDir, 'samples', pooled) : '';
       t.check('saving a project from the plugin puts its own samples next to it', c.savedNotCollected === 0 && existsSync(collected) && readFileSync(collected).equals(testWav(60)), `${c.savedNotCollected} not collected, ${existsSync(collected) ? 'collected' : 'missing'}`);
+      t.check('New in the plugin offers the templates, and one becomes the host\'s project', c.templateCount === 19 && c.templateInPlugin === 124, `${c.templateCount} templates, plugin at ${c.templateInPlugin} BPM`);
+      t.check('Share in the plugin makes a beat code (no link: the plugin is not the app)', c.shareCode > 100 && c.shareLinkHidden, `${c.shareCode} characters`);
+      t.check('a pasted code opens the beat in the plugin, with its kit sounds', c.beatOpenedBpm && /RolandTR808|AcousticKit|CasioVL1/.test(c.beatKits) && c.beatKitsFailed === 0 && c.beatMissing === 0, `${c.beatOpenedBpm} kits ${c.beatKits}, ${c.beatKitsFailed} failed, ${c.beatMissing} missing`);
+      t.check('a template saved in the plugin is kept in its settings', c.templateSaved === 'Plugin groove', c.templateSaved);
       t.check('no errors on the plugin screen', !c.pageErrors, c.pageErrors || 'none');
     }
     // --- The built CLAP in a CLAP host ---

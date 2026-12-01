@@ -364,7 +364,7 @@ void Editor::handleCall(const juce::var& message) {
             juce::File(a["path"].toString()).revealToUser();
             reply(id, true, {});
         } else if (name == "openProject") {
-            chooser_ = std::make_unique<juce::FileChooser>("Open project", juce::File::getSpecialLocation(juce::File::userDocumentsDirectory), "*.badaboom");
+            chooser_ = std::make_unique<juce::FileChooser>("Open project", juce::File::getSpecialLocation(juce::File::userDocumentsDirectory), "*.badaboom;*.bdbeat");
             chooser_->launchAsync(juce::FileBrowserComponent::openMode | juce::FileBrowserComponent::canSelectFiles, [this, id](const juce::FileChooser& c) {
                 const auto f = c.getResult();
                 if (f == juce::File()) return reply(id, true, {});
@@ -419,8 +419,8 @@ void Editor::handleCall(const juce::var& message) {
         } else if (name == "saveFile") {
             const auto bytes = fromBase64(a["data"].toString());
             const auto ext = a["ext"].toString();
-            if (ext != "wav" && ext != "mid") return fail("bad request");
-            chooser_ = std::make_unique<juce::FileChooser>(ext == "wav" ? "Export WAV" : "Export MIDI", juce::File::getSpecialLocation(juce::File::userDocumentsDirectory).getChildFile(a["name"].toString() + "." + ext), "*." + ext);
+            if (ext != "wav" && ext != "mid" && ext != "bdbeat") return fail("bad request");
+            chooser_ = std::make_unique<juce::FileChooser>(ext == "wav" ? "Export WAV" : ext == "mid" ? "Export MIDI" : "Save beat file", juce::File::getSpecialLocation(juce::File::userDocumentsDirectory).getChildFile(a["name"].toString() + "." + ext), "*." + ext);
             chooser_->launchAsync(juce::FileBrowserComponent::saveMode | juce::FileBrowserComponent::warnAboutOverwriting, [this, id, bytes, ext](const juce::FileChooser& c) {
                 auto f = c.getResult();
                 if (f == juce::File()) return reply(id, true, {});

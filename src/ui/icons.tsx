@@ -7,6 +7,7 @@ const paths: Record<string, string> = {
   save: 'M5 3h11l3 3v15H5zM8 3v5h7V3M8 14h8v7H8z',
   saveAs: 'M5 3h11l3 3v7M5 3v18h7M8 3v5h7V3M15 15v6M12 18h6',
   export: 'M12 3v12M7 10l5 5 5-5M4 17v4h16v-4',
+  share: 'M12 15V3M7 8l5-5 5 5M5 12v9h14v-9',
   undo: 'M9 14L4 9l5-5M4 9h11a5 5 0 0 1 0 10h-4',
   redo: 'M15 14l5-5-5-5M20 9H9a5 5 0 0 0 0 10h4',
   click: 'M9 3h6l3 18H6zM12 17l5-11',

@@ -21,7 +21,9 @@ export type Modal =
   | { kind: 'keys' }
   | { kind: 'removePattern'; id: string }
   | { kind: 'about'; notices: string; version: string; platform: string; logFile: string }
-  | { kind: 'unsaved'; then: 'close' | 'new' | 'open' | 'update'; path?: string }
+  | { kind: 'unsaved'; then: 'close' | 'new' | 'open' | 'beat' | 'update'; path?: string; next?: Project }
+  | { kind: 'new' }
+  | { kind: 'share' }
   | null;
 
 export function Dialog({ title, children, wide }: { title: string; children: React.ReactNode; wide?: boolean }) {
@@ -68,23 +70,23 @@ export function UnsavedDialog({ modal, onClose, save, proceed }: {
   modal: Extract<Modal, { kind: 'unsaved' }>;
   onClose: () => void;
   save: (saveAs?: boolean) => Promise<boolean>;
-  proceed: (then: 'close' | 'new' | 'open' | 'update', path?: string) => Promise<void>;
+  proceed: (then: 'close' | 'new' | 'open' | 'beat' | 'update', path?: string, next?: Project) => Promise<void>;
 }) {
   return (
     <Dialog title="Save changes?">
-      <p>This project has unsaved changes.{modal.then === 'open' && modal.path ? ` Save them before opening ${fileName(modal.path)}?` : ''}</p>
+      <p>This project has unsaved changes.{modal.then === 'open' && modal.path && !/^badaboom:/i.test(modal.path) ? ` Save them before opening ${fileName(modal.path)}?` : ''}</p>
       <div className="actions">
         <button onClick={onClose}>Cancel</button>
         <button onClick={async () => {
-          const { then, path } = modal;
+          const { then, path, next } = modal;
           onClose();
-          await proceed(then, path);
+          await proceed(then, path, next);
         }}>Don't save</button>
         <button className="primary" onClick={async () => {
-          const { then, path } = modal;
+          const { then, path, next } = modal;
           if (!(await save(false))) return;
           onClose();
-          await proceed(then, path);
+          await proceed(then, path, next);
         }}>Save</button>
       </div>
     </Dialog>
@@ -230,7 +232,7 @@ export function ExportDialog({ ctx, project, prefs, setPrefs, stop, onClose }: {
   );
 }
 
-export function WelcomeDialog({ onClose, onOpen, onLibrary }: { onClose: () => void; onOpen: () => void; onLibrary: () => void }) {
+export function WelcomeDialog({ onClose, onOpen, onLibrary, onTemplates }: { onClose: () => void; onOpen: () => void; onLibrary: () => void; onTemplates: () => void }) {
   return (
     <Dialog title="Welcome to Ba-da-boom" wide>
       <div className="welcome">
@@ -252,6 +254,7 @@ export function WelcomeDialog({ onClose, onOpen, onLibrary }: { onClose: () => v
       </div>
       <div className="actions">
         <button onClick={() => { onClose(); onOpen(); }}>Open a project…</button>
+        <button onClick={() => { onClose(); onTemplates(); }}>Start from a template…</button>
         <button onClick={onClose}>Start with this beat</button>
         <button className="primary" onClick={() => { onClose(); onLibrary(); }}>Browse the Beat library</button>
       </div>
