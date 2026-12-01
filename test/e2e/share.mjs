@@ -172,6 +172,8 @@ export async function run(t) {
     // --- 5. Kit sounds come along, and are fetched when missing ---
     await win.selectOption('select[aria-label=Kit]', 'AcousticKit');
     await win.waitForFunction(() => window.__lastKit?.kit === 'AcousticKit', null, { timeout: 60000 }).catch(() => {});
+    // __lastKit is set as the kit is put on the tracks; the engine gets the project a moment later.
+    await win.waitForFunction(() => window.__engine['project'].tracks.some((tr) => tr.sound.sampleId.startsWith('user:')), null, { timeout: 5000 }).catch(() => {});
     const kitSerial = await serial();
     await win.click('button[aria-label="Share"]');
     await win.waitForFunction(() => window.__lastShare?.code && document.querySelector('.modal textarea[aria-label="Beat code"]')?.value.startsWith('BDB1-'));
