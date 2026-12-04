@@ -60,7 +60,7 @@ describe('format 5: per-step pitch and filter', () => {
     const p = setStep(fresh, fresh.patterns[0].id, 't4', 3, { on: true, pitch: -7, filter: 0.35 });
     const back = parseProject(serializeProject(p));
     expect(back.patterns[0].lanes.t4.steps[3]).toMatchObject({ on: true, pitch: -7, filter: 0.35 });
-    expect(back.version).toBe(5);
+    expect(back.version).toBe(PROJECT_FORMAT_VERSION);
 
     const v4 = JSON.parse(serializeProject(p));
     v4.version = 4;

@@ -65,6 +65,7 @@ const suites = [
   ['./look.mjs', 'Look: splash, light and dark, pattern pictures'],
   ['./share.mjs', 'Templates and sharing beats'],
   ['./steptone.mjs', 'Per-step pitch and filter'],
+  ['./masterfx.mjs', 'Master bus: pump, EQ and compressor'],
 ];
 for (const [file, name] of suites) {
   const s = suite(name);

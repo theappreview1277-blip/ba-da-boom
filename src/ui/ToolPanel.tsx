@@ -1,6 +1,6 @@
 // The tabbed tool panel under the grid: Beat library, Beat intelligence, Whole track,
 // Generate, Pads and Mixer.
-import { addVariation, currentPattern, setLane, setTrackSound } from '../model/ops';
+import { addVariation, currentPattern, setLane, setMasterFx, setTrackSound } from '../model/ops';
 import { applySteps, randomiseLane } from '../model/generate';
 import { addClassicPatterns, addFillPattern, classicById, classicVariant, completeBeat, fillPattern, generateBeat, humanise, loadClassic, resolveFillType, styleById, FILL_TYPES } from '../model/rhythm';
 import { buildTrack, resolveForm, retakeSection, sectionName } from '../model/arrange';
@@ -216,6 +216,8 @@ export function ToolPanel(props: ToolPanelProps) {
         <div className="tool-page" hidden={tool !== 'mixer'}>
           <Mixer
             tracks={project.tracks}
+            master={project.master}
+            onMaster={(patch, k) => edit((p) => setMasterFx(p, patch), k)}
             selectedTrack={props.selectedTrack}
             meterRef={props.mixerMeterRef}
             onSound={(id, patch, k) => edit((p) => setTrackSound(p, id, patch), k && `sound:${id}:${k}`)}

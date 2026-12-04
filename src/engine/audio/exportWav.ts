@@ -8,7 +8,8 @@
 
 import { cpsFromBpm, hasSound, patternFromModel } from '../strudel/fromModel';
 import { songPattern } from '../strudel/song';
-import type { Project } from '../../model/types';
+import { masterFxActive, masterFxOf, type Project } from '../../model/types';
+import { pumpOrbit } from './masterFx';
 import { buildMasterChain } from './master';
 import {
   DEFAULT_MAX_POLYPHONY,
@@ -30,6 +31,8 @@ export interface ExportOptions {
   /** Extra time rendered after the last bar so reverb, delay and long samples ring out. */
   maxTailSeconds?: number;
   missingSamples?: Set<string>;
+  /** false: leave out the master pump, EQ and compressor (stems are the tracks before the master). */
+  masterFx?: boolean;
 }
 
 export interface ExportResult {
@@ -91,6 +94,12 @@ export async function renderPattern(project: Project, opts: ExportOptions): Prom
       if (begin < 0) continue;
       await superdough({ ...hap.value }, begin / cps, hap.duration.valueOf() / cps, cps, begin);
       events++;
+    }
+    // The master effects, keyed on the pump track's channel (if it plays at all in this range).
+    const fx = masterFxOf(project);
+    if (opts.masterFx !== false && masterFxActive(fx)) {
+      const orbit = pumpOrbit(project, fx);
+      master.setFx(fx, orbit === null ? null : (getSuperdoughAudioController().nodes[orbit]?.output ?? null));
     }
     // Reverbs make their impulse responses asynchronously; render once they have them.
     await reverbsReady(offline);
@@ -199,7 +208,7 @@ export async function renderStems(project: Project, opts: ExportOptions, onProgr
   let done = 0;
   for (const { t, i } of audible) {
     const only: Project = { ...project, tracks: project.tracks.map((x, j) => ({ ...x, mute: j !== i, solo: false })) };
-    const res = await renderPattern(only, opts);
+    const res = await renderPattern(only, { ...opts, masterFx: false });
     onProgress?.(++done, audible.length);
     if (res.events > 0) stems.push({ trackIndex: i, name: t.name, buffer: res.buffer, events: res.events, peak: res.peak });
   }

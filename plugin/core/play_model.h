@@ -72,6 +72,17 @@ struct SampleInfo {
     std::string file, source;
 };
 
+/** The master bus (playModel.ts master, masterDsp.ts params). Off when the model has none. */
+struct MasterParams {
+    bool on = false;
+    double eqLow = 0, eqMid = 0, eqHigh = 0;
+    double compThreshold = 0, compRatio = 4, compAttack = 10, compRelease = 150, compMakeup = 0;
+    bool pump = false;
+    double pumpDepth = 0, pumpRelease = 200;
+    int pumpTrack = -1;
+    bool operator==(const MasterParams&) const = default;
+};
+
 struct PlayModel {
     int version = 1;
     double bpm = 120, swing = 50, seed = 1, masterVolume = 0.8;
@@ -80,6 +91,7 @@ struct PlayModel {
     std::vector<Track> tracks;
     std::vector<Pattern> patterns;
     int currentPattern = 0;
+    MasterParams master;
     std::map<std::string, SampleInfo> samples;
     /** The track each MIDI note plays (-1 none), by note number. */
     std::array<int, 128> noteMap = [] {

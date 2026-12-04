@@ -20,6 +20,9 @@ import {
   SYNTH_WAVES,
   VOWELS,
   type FilterType,
+  type MasterFx,
+  defaultMasterFx,
+  masterFxActive,
   type SynthWave,
   type Vowel,
 } from './types';
@@ -33,6 +36,26 @@ const clamp = (v: unknown, lo: number, hi: number, fallback: number): number => 
 const str = (v: unknown, fallback: string) => (typeof v === 'string' ? v : fallback);
 const bool = (v: unknown, fallback: boolean) => (typeof v === 'boolean' ? v : fallback);
 const obj = (v: unknown): Record<string, unknown> => (v && typeof v === 'object' && !Array.isArray(v) ? (v as Record<string, unknown>) : {});
+
+/** The master bus settings, clamped; undefined when they leave the sound as it is. */
+export function readMasterFx(v: unknown, trackIds: Set<string>): MasterFx | undefined {
+  const m = obj(v);
+  const d = defaultMasterFx();
+  const r: MasterFx = {
+    eqLow: clamp(m.eqLow, -12, 12, d.eqLow),
+    eqMid: clamp(m.eqMid, -12, 12, d.eqMid),
+    eqHigh: clamp(m.eqHigh, -12, 12, d.eqHigh),
+    compThreshold: clamp(m.compThreshold, -40, 0, d.compThreshold),
+    compRatio: clamp(m.compRatio, 1.5, 20, d.compRatio),
+    compAttack: clamp(m.compAttack, 0.1, 100, d.compAttack),
+    compRelease: clamp(m.compRelease, 10, 1000, d.compRelease),
+    compMakeup: clamp(m.compMakeup, 0, 18, d.compMakeup),
+    pumpTrack: typeof m.pumpTrack === 'string' && trackIds.has(m.pumpTrack) ? m.pumpTrack : null,
+    pumpDepth: clamp(m.pumpDepth, 0, 1, d.pumpDepth),
+    pumpRelease: clamp(m.pumpRelease, 20, 800, d.pumpRelease),
+  };
+  return masterFxActive(r) ? r : undefined;
+}
 
 function readStep(v: unknown): Step {
   const s = obj(v);
@@ -135,6 +158,7 @@ export function parseProject(text: string): Project {
   // 3 -> 4: track sounds gained synth source, reverse, envelope decay/sustain, more
   //         filters and effects; readSound gives each its "off" default.
   // 4 -> 5: steps gained `pitch` (0) and `filter` (1, open), which readStep defaults.
+  // 5 -> 6: the master bus (`master`: pump, EQ, compressor), off when left out.
 
   const tracks: Track[] = (Array.isArray(p.tracks) ? p.tracks : []).map((t, i) => {
     const o = obj(t);
@@ -191,8 +215,11 @@ export function parseProject(text: string): Project {
     songLoop: bool(p.songLoop, true),
     samples,
     ...(readTrackPlan(p.trackPlan) ? { trackPlan: readTrackPlan(p.trackPlan) } : {}),
+    ...withMaster(readMasterFx(p.master, new Set(tracks.map((t) => t.id)))),
   };
 }
+
+const withMaster = (m: MasterFx | undefined) => (m ? { master: m } : {});
 
 const isDefaultStep = (s: Step) => !s.on && s.velocity === 0.8 && s.probability === 1 && s.micro === 0 && s.ratchet === 1 && !s.locked && s.pitch === 0 && s.filter === 1;
 
@@ -214,5 +241,7 @@ export function serializeProject(project: Project): string {
     ...t,
     sound: Object.fromEntries(Object.entries(t.sound).filter(([k, v]) => k === 'sampleId' || v !== d[k])),
   }));
-  return JSON.stringify({ ...project, tracks, patterns });
+  // A master bus that changes nothing is left out, like a project made before it existed.
+  const { master, ...rest } = project;
+  return JSON.stringify({ ...rest, tracks, patterns, ...withMaster(master && masterFxActive(master) ? master : undefined) });
 }

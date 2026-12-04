@@ -4,7 +4,7 @@
 import { NewProjectDialog, ShareDialog } from './StartDialogs';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AudioEngine } from '../engine/audio/engine';
-import { encodeWav24, renderPattern } from '../engine/audio/exportWav';
+import { encodeWav24, renderPattern, renderStems } from '../engine/audio/exportWav';
 import { trackControls } from '../engine/strudel/fromModel';
 import {
   currentLane,
@@ -134,7 +134,7 @@ export function App() {
         desktop.log('error', `Audio engine failed to start: ${e?.stack ?? e}`).catch(() => {});
       });
     // For automated tests and diagnostics.
-    Object.assign(window as any, { __engine: engine, __bdb: { renderPattern, encodeWav24, parseProject, serializeProject, playModel } });
+    Object.assign(window as any, { __engine: engine, __bdb: { renderPattern, renderStems, encodeWav24, parseProject, serializeProject, playModel } });
   }, [fail]);
 
   useEffect(() => {

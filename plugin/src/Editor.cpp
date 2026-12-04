@@ -243,6 +243,7 @@ void Editor::timerCallback() {
                                                         {"bpm", proc_.hostBpm()},
                                                         {"left", pl.peakL.exchange(0.f)},
                                                         {"right", pl.peakR.exchange(0.f)},
+                                                        {"comp", pl.compReduction.load()},
                                                         {"tracks", peaks}}));
 }
 

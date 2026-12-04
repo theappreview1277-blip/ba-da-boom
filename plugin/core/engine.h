@@ -10,6 +10,7 @@
 #include <vector>
 #include "convolver.h"
 #include "dsp.h"
+#include "master_fx.h"
 #include "oscillator.h"
 #include "play_model.h"
 #include "sample.h"
@@ -128,9 +129,12 @@ public:
     /**
      * Renders `frames` frames starting at engine time `time` into `mix` (stereo) and, when given,
      * `tracks` (kMaxTracks stereo pairs, may be null). Outputs are overwritten.
-     * Track outputs are before the master volume and clipper; the mix is after.
+     * Track outputs are before the master bus, volume and clipper; the mix is after.
+     * `master`: the master bus (pump, EQ, compressor); null leaves it off.
      */
-    void render(double time, int frames, float* mixL, float* mixR, float* const* tracks, double masterVolume, bool clip = true);
+    void render(double time, int frames, float* mixL, float* mixR, float* const* tracks, double masterVolume, bool clip = true, const MasterParams* master = nullptr);
+    /** The master compressor's gain reduction in dB. */
+    double masterReduction() const { return master_.reduction(); }
     /** An extra gain for a track's sound (the plugin's volume and mute), reached smoothly over the next render. */
     void setTrackGain(int track, double gain) {
         if (track >= 0 && track < kMaxTracks) trackGain_[track] = gain;
@@ -156,6 +160,8 @@ private:
     std::array<Voice, kMaxVoices> voices_{};
     std::array<Voice*, 64> cutGroups_{};  // superdough's cutGroups, by choke group number
     SoftClipper clipper_;
+    MasterFx master_;
+    std::array<std::array<float, 256>, 2> key_{};  // the pump track's own sound in the chunk being rendered
     std::array<std::shared_ptr<const WaveTables>, 4> waves_;  // sine, square, sawtooth, triangle at sr_
     // noise.mjs getNoiseBuffer: 2 s of white, pink and brown noise, and a few crackles (made fresh for
     // every sound in superdough; here taken in turn).

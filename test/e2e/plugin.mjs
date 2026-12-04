@@ -114,6 +114,10 @@ const CASES = [
   // ~100 Hz: below that the app's own exports differ from run to run by more than the limit.
   ['per-step pitch and filter', { steps: [{ track: 0, pitch: [0, 7, -5, 12, -24] }, { track: 1, filter: [1, 0.3, 0.55, 0.8] }, { track: 2, pitch: [3, -2], filter: [0.6, 1, 0.35] }, { track: 3, pitch: [0, 24, -12], filter: [0.45, 0.9] }], 2: { lowpass: 3000, resonance: 6 }, 3: { source: 'synth', wave: 'sawtooth', note: 48, release: 0.1 } }],
   ['per-step filter with the filter envelope', { steps: [{ track: 0, filter: [0.3, 0.7, 1] }, { track: 1, filter: [0.5], pitch: [5, -7] }], 0: { lowpass: 2000, filterEnv: 3, filterDecay: 0.2 }, 1: { source: 'synth', wave: 'square', note: 50, filterType: '24db' } }],
+  ['master EQ', { project: { master: { eqLow: 9, eqMid: -6, eqHigh: 5 } } }],
+  ['master compressor with makeup', { project: { master: { compThreshold: -24, compRatio: 6, compAttack: 2, compRelease: 120, compMakeup: 8 } } }],
+  ['master pump from the kick', { project: { master: { pumpTrack: 't1', pumpDepth: 0.9, pumpRelease: 250 } } }],
+  ['master pump, EQ and compressor together', { project: { master: { eqLow: 4, eqHigh: -3, compThreshold: -18, compRatio: 4, compMakeup: 4, pumpTrack: 't1', pumpDepth: 0.7, pumpRelease: 180 } }, 0: { volume: 1.2 }, 1: { pan: -0.5 } }],
   ['effects together', { 0: { lowpass: 2000, vowel: 'u', crush: 8, shape: 0.4, tremoloRate: 4, tremoloDepth: 0.5, phaserRate: 1 }, 1: { highpass: 400, drive: 1, coarse: 2, pan: -0.5 } }],
 ];
 

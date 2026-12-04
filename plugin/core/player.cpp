@@ -174,7 +174,7 @@ void Player::process(const Transport& t, int frames, const NoteIn* notes, int no
     }
 
     for (int i = 0; i < kMaxTracks; i++) engine_.setTrackGain(i, trackMute[i].load() ? 0.0 : trackGain[i].load());
-    engine_.render(time_, frames, left, right, tracks, m.masterVolume * masterGain.load());
+    engine_.render(time_, frames, left, right, tracks, m.masterVolume * masterGain.load(), true, &m.master);
 
     // Meters.
     float pl = peakL.load(), pr = peakR.load();
@@ -184,6 +184,7 @@ void Player::process(const Transport& t, int frames, const NoteIn* notes, int no
     }
     peakL.store(pl);
     peakR.store(pr);
+    compReduction.store(static_cast<float>(engine_.masterReduction()));
     for (int i = 0; i < kMaxTracks; i++) trackPeak[i].store(std::max(trackPeak[i].load(), engine_.takePeak(i)));
 
     // What the screen shows.

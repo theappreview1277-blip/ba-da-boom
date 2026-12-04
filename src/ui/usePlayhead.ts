@@ -117,6 +117,9 @@ export function usePlayhead(ctx: AppCtx, opts: PlayheadOptions) {
       if (masterR.current) masterR.current.style.transform = `scaleX(${level(m.right)})`;
       clipRef.current?.classList.toggle('on', m.clip);
       limitRef.current?.classList.toggle('on', m.limiting);
+      // The master compressor's reduction (Mixer tab), 0 to 24 dB across the meter.
+      const gr = document.querySelector<HTMLElement>('.master-gr-fill');
+      if (gr) gr.style.transform = `scaleX(${Math.min(1, Math.max(0, m.comp / 24))})`;
     };
     raf = requestAnimationFrame(frame);
     return () => cancelAnimationFrame(raf);

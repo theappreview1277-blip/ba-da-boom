@@ -79,6 +79,8 @@ public:
     std::atomic<int> playingPattern{-1};  // the pattern being heard (a new choice takes over at the next bar)
     std::array<std::atomic<float>, kMaxTracks> trackPeak;  // since the screen last read them
     std::atomic<float> peakL{0}, peakR{0};
+    /** The master compressor's gain reduction after the last block, dB. */
+    std::atomic<float> compReduction{0};
 
 private:
     struct Timed {

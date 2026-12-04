@@ -15,6 +15,8 @@ export const getAudioContext: () => BaseAudioContext = w.getAudioContext;
 export const setAudioContext: (ctx: BaseAudioContext | null) => void = w.setAudioContext;
 export const samples: (map: Record<string, string[]>, base?: string) => Promise<void> = w.samples;
 export const loadBuffer: (url: string, ac: BaseAudioContext) => Promise<AudioBuffer> = w.loadBuffer;
+/** Adds an AudioWorklet module that initAudio loads into each context. */
+export const registerWorklet: (url: string) => void = w.registerWorklet;
 export const setMaxPolyphony: (n: number) => void = w.setMaxPolyphony;
 export const DEFAULT_MAX_POLYPHONY: number = w.DEFAULT_MAX_POLYPHONY;
 export const getSuperdoughAudioController: () => SuperdoughController = w.getSuperdoughAudioController;
@@ -55,6 +57,8 @@ export interface SuperdoughController {
   audioContext: BaseAudioContext;
   output: { destinationGain: GainNode | null; reset(): void };
   nodes: Record<string, { output: GainNode }>;
+  /** The orbit (a track's channel), made and connected to the output if it does not exist yet. */
+  getOrbit(orbit: number): { output: GainNode };
   reset(): void;
 }
 

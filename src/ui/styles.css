@@ -2230,3 +2230,53 @@ button.link {
   display: flex;
   gap: 8px;
 }
+
+/* The master bus at the end of the mixer: pump, EQ, compressor. */
+.master-strip {
+  flex: 0 0 auto;
+  width: 216px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 4px 6px 6px;
+  border-radius: 6px;
+  background: var(--panel-2);
+  border-top: 3px solid var(--accent);
+  overflow-y: auto;
+}
+.master-strip section {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.master-strip h4 {
+  margin: 2px 0 0;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.master-pick {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+}
+.master-pick select {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.master-gr {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  color: var(--muted);
+}
+.master-gr .meter.h {
+  flex: 1 1 auto;
+}
+.master-gr-fill {
+  transform: scaleX(0);
+}

@@ -1,6 +1,6 @@
 import { emptyLane, emptyStep, newId } from './defaults';
 import { varyLane, type VariationOptions } from './generate';
-import { MAX_SONG_BARS, MAX_STEPS, STEPS_PER_BAR, type Lane, type Pattern, type Project, type Step, type TrackSound } from './types';
+import { MAX_SONG_BARS, MAX_STEPS, STEPS_PER_BAR, masterFxOf, type Lane, type MasterFx, type Pattern, type Project, type Step, type TrackSound } from './types';
 
 // Pure project edits. Each returns a new Project and never mutates its input,
 // which is what makes undo/redo a simple stack of snapshots.
@@ -70,6 +70,11 @@ export function duplicatePattern(p: Project, patternId: string): Project {
 
 export function setTrackSound(p: Project, trackId: string, patch: Partial<TrackSound>): Project {
   return { ...p, tracks: p.tracks.map((t) => (t.id === trackId ? { ...t, sound: { ...t.sound, ...patch } } : t)) };
+}
+
+/** Changes the master bus settings (pump, EQ, compressor). */
+export function setMasterFx(p: Project, patch: Partial<MasterFx>): Project {
+  return { ...p, master: { ...masterFxOf(p), ...patch } };
 }
 
 export function setTrack(p: Project, trackId: string, patch: Partial<{ name: string; mute: boolean; solo: boolean }>): Project {
