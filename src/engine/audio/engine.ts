@@ -10,7 +10,8 @@ import { LiveSource, nextBar, nextStep } from '../strudel/liveSource';
 import { songLength, songPattern, songPosition } from '../strudel/song';
 import { silence } from '../strudel/strudel';
 import { currentPattern } from '../../model/ops';
-import type { Project, SampleRef } from '../../model/types';
+import { masterFxOf, type Project, type SampleRef } from '../../model/types';
+import { pumpOrbit } from './masterFx';
 import { METRONOME_SAMPLES } from '../../model/factory';
 import {
   Cyclist,
@@ -126,6 +127,16 @@ export class AudioEngine {
     if (!out) return;
     out.disconnect();
     out.connect(this.master.input);
+    this.applyMasterFx();
+  }
+
+  /** The project's pump, EQ and compressor, with the pump track's channel as the key. */
+  private applyMasterFx() {
+    if (!this.project || !this.master) return;
+    const m = masterFxOf(this.project);
+    const orbit = pumpOrbit(this.project, m);
+    const key = orbit === null ? null : getSuperdoughAudioController().getOrbit(orbit).output;
+    this.master.setFx(m, key);
   }
 
   get isPlaying() {
@@ -242,6 +253,7 @@ export class AudioEngine {
   update(project: Project) {
     this.project = project;
     this.master?.setVolume(project.masterVolume);
+    if (getAudioContext() === this.ac) this.applyMasterFx();
     if (!this.scheduler) return;
     this.scheduler.setCps(cpsFromBpm(project.bpm));
     if (!this.isPlaying) return;
@@ -405,7 +417,7 @@ export class AudioEngine {
   readMeters(trackCount: number) {
     // While an export is rendering, superdough's globals point at the offline context.
     if (!this.master || getAudioContext() !== this.ac) {
-      return { left: 0, right: 0, clip: false, limiting: false, tracks: new Array<number>(trackCount).fill(0) };
+      return { left: 0, right: 0, clip: false, limiting: false, comp: 0, tracks: new Array<number>(trackCount).fill(0) };
     }
     const m = this.master.readPeaks();
     const now = this.ac.currentTime;
@@ -423,7 +435,7 @@ export class AudioEngine {
       for (let k = 0; k < this.meterBuf.length; k++) p = Math.max(p, Math.abs(this.meterBuf[k]));
       tracks.push(p);
     }
-    return { left: m.l, right: m.r, clip: now < this.clipUntil, limiting: m.reduction < -0.5, tracks };
+    return { left: m.l, right: m.r, clip: now < this.clipUntil, limiting: m.reduction < -0.5, comp: this.master.compReduction(), tracks };
   }
 
   /** The meter tap on a track's channel, made when the channel first exists. */

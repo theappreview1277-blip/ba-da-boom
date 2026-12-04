@@ -32,6 +32,8 @@ export interface PluginState {
   bpm: number;
   left: number;
   right: number;
+  /** The master compressor's gain reduction, dB (absent from plugins before 0.1.6). */
+  comp?: number;
   tracks: number[];
 }
 

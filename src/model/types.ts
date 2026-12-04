@@ -4,7 +4,7 @@ import type { ArrangeOptions } from './arrange';
 // audio engine or UI should hold musical state that is not represented here.
 
 export const PROJECT_FORMAT = 'badaboom-project';
-export const PROJECT_FORMAT_VERSION = 5;
+export const PROJECT_FORMAT_VERSION = 6;
 
 export const MAX_STEPS = 64;
 export const STEPS_PER_BAR = 16;
@@ -187,4 +187,55 @@ export interface Project {
    * Left out when no track has been built.
    */
   trackPlan?: ArrangeOptions;
+  /** The master bus: pump, EQ and compressor (format 6). Left out when all are off. */
+  master?: MasterFx;
 }
+
+/**
+ * The master bus, in this order: sidechain pump (one track ducks the rest), three-band EQ,
+ * compressor, then the master volume and the safety clipper. Each part at its default is off.
+ * The same arithmetic runs in the app (masterFx.ts, an AudioWorklet) and the plugin (master_fx.h).
+ */
+export interface MasterFx {
+  /** Low shelf at 120 Hz, mid bell at 1 kHz, high shelf at 8 kHz, in dB (-12..12). */
+  eqLow: number;
+  eqMid: number;
+  eqHigh: number;
+  /** Compressor threshold in dB, -40..0; 0 = compressor off. */
+  compThreshold: number;
+  /** 1.5..20. */
+  compRatio: number;
+  /** Attack and release in milliseconds: 0.1..100 and 10..1000. */
+  compAttack: number;
+  compRelease: number;
+  /** Gain after the compressor, 0..18 dB. */
+  compMakeup: number;
+  /** The track whose sound ducks every other track, or null for no pump. */
+  pumpTrack: string | null;
+  /** How far the rest is pushed down at the peak of the key, 0..1. */
+  pumpDepth: number;
+  /** How long the rest takes to come back up, 20..800 ms. */
+  pumpRelease: number;
+}
+
+export const MASTER_EQ_FREQS = { low: 120, mid: 1000, high: 8000 } as const;
+
+export const defaultMasterFx = (): MasterFx => ({
+  eqLow: 0,
+  eqMid: 0,
+  eqHigh: 0,
+  compThreshold: 0,
+  compRatio: 4,
+  compAttack: 10,
+  compRelease: 150,
+  compMakeup: 0,
+  pumpTrack: null,
+  pumpDepth: 0.6,
+  pumpRelease: 200,
+});
+
+/** The project's master settings, with defaults for a project that has none. */
+export const masterFxOf = (p: Pick<Project, 'master'>): MasterFx => ({ ...defaultMasterFx(), ...p.master });
+
+/** Whether the master bus changes the sound at all (else it is skipped and the mix is untouched). */
+export const masterFxActive = (m: MasterFx) => m.eqLow !== 0 || m.eqMid !== 0 || m.eqHigh !== 0 || m.compThreshold < 0 || m.compMakeup !== 0 || (m.pumpTrack !== null && m.pumpDepth > 0);

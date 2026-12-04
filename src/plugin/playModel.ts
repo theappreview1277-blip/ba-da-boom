@@ -14,11 +14,14 @@
 //   pitch: the step's semitones on top of the track's; filter: the step's low-pass, 0..1
 //   (1 = open, else a cutoff of 20 * 1000^filter Hz, never above the track's own).
 //   Plugins before 0.1.5 read only the first five entries.
+//   master (0.1.6, left out when off): the master bus as masterDsp.ts takes it, plus pumpTrack,
+//   the index of the track that ducks the rest (-1 none). Older plugins ignore it.
 
 import { hasSound, isAudible, soundKey, stepSeed, trackControls } from '../engine/strudel/fromModel';
 import type { MidiMap } from '../main/ipc';
 import { noteToPad, padNoteList } from '../model/live';
-import type { Project } from '../model/types';
+import { masterFxActive, masterFxOf, type Project } from '../model/types';
+import { masterDspParams, type MasterDspParams } from '../engine/audio/masterDsp';
 
 export const PLAY_MODEL_VERSION = 1;
 
@@ -43,6 +46,7 @@ export interface PlayModel {
   currentPattern: number;
   samples: Record<string, { file: string; source: string }>;
   noteMap: number[];
+  master?: MasterDspParams & { pumpTrack: number };
 }
 
 /** `midiMap`: the MIDI notes setting. `missing`: sample ids that could not be loaded; their tracks are left silent, as in the app. */
@@ -84,7 +88,15 @@ export function playModel(project: Project, missing: Set<string> = new Set(), mi
     currentPattern: patternIndex.get(project.currentPatternId) ?? 0,
     samples,
     noteMap: Array.from({ length: 128 }, (_, n) => noteToPad(n, project.tracks, midiMap) ?? -1),
+    ...masterOf(project),
   };
+}
+
+function masterOf(project: Project): Pick<PlayModel, 'master'> {
+  const m = masterFxOf(project);
+  if (!masterFxActive(m)) return {};
+  const pumpTrack = m.pumpTrack === null ? -1 : project.tracks.findIndex((t) => t.id === m.pumpTrack);
+  return { master: { ...masterDspParams(m), pump: pumpTrack >= 0 && m.pumpDepth > 0, pumpTrack } };
 }
 
 /** The per-step probability seed, exported so the C++ tests can check they agree. */

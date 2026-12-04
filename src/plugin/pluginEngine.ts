@@ -169,6 +169,6 @@ export class PluginEngine extends AudioEngine {
   override readMeters(trackCount: number) {
     const s = pluginState();
     const tracks = Array.from({ length: trackCount }, (_, i) => s.tracks[i] ?? 0);
-    return { left: s.left, right: s.right, clip: s.left >= 1 || s.right >= 1, limiting: false, tracks };
+    return { left: s.left, right: s.right, clip: s.left >= 1 || s.right >= 1, limiting: false, comp: s.comp ?? 0, tracks };
   }
 }

@@ -1,12 +1,12 @@
 # Ba-da-boom User Manual
 
-For version 0.1.5. An editable copy of this manual is kept as a Claude doc; this file is the copy that ships with the source.
+For version 0.1.6. An editable copy of this manual is kept as a Claude doc; this file is the copy that ships with the source.
 
 **Contents:** [1. Welcome](#1-welcome) · [2. Getting started](#2-getting-started) · [3. Making beats](#3-making-beats) · [4. Sounds](#4-sounds) · [5. Beat tools](#5-beat-tools) · [6. Playing live](#6-playing-live) · [7. Saving, exporting, sharing and updates](#7-saving-exporting-sharing-and-updates) · [8. The VST3 and CLAP plugin](#8-the-vst3-and-clap-plugin) · [9. How-tos](#9-how-tos) · [10. Keyboard shortcuts and troubleshooting](#10-keyboard-shortcuts-and-troubleshooting) · [11. Glossary](#11-glossary) · [12. Index](#12-index)
 
 ## 1. Welcome
 
-Ba-da-boom is a drum machine for Windows: pick a beat, press Space to play it, then make it yours. This manual covers version 0.1.5.
+Ba-da-boom is a drum machine for Windows: pick a beat, press Space to play it, then make it yours. This manual covers version 0.1.6.
 
 What it can do:
 
@@ -26,7 +26,7 @@ Tip: rest the mouse on almost any button or slider in the app and a short note p
 
 ### Installing
 
-Download `Ba-da-boom-Setup-0.1.5-x64-unsigned.exe` from the [releases page](https://github.com/theappreview1277-blip/ba-da-boom/releases/latest) and double-click it. It installs for your Windows user only and needs no administrator rights. The app goes in `%LOCALAPPDATA%\Programs\Ba-da-boom`, and the VST3 and CLAP plugins go where your music software looks for them. Start Ba-da-boom from the Start menu. The installer also lets Windows open .badaboom projects, .bdbeat beat files and badaboom:// beat links in the app.
+Download `Ba-da-boom-Setup-0.1.6-x64-unsigned.exe` from the [releases page](https://github.com/theappreview1277-blip/ba-da-boom/releases/latest) and double-click it. It installs for your Windows user only and needs no administrator rights. The app goes in `%LOCALAPPDATA%\Programs\Ba-da-boom`, and the VST3 and CLAP plugins go where your music software looks for them. Start Ba-da-boom from the Start menu. The installer also lets Windows open .badaboom projects, .bdbeat beat files and badaboom:// beat links in the app.
 
 The installer is not code-signed yet, so Windows may show "Windows protected your PC". Click **More info**, then **Run anyway**. This only happens the first time.
 
@@ -175,6 +175,14 @@ The panel on the right shapes the selected track. Click **▶** (or press **A**)
 
 The **Mixer** tab shows every track side by side, with its level, **Pan** (left or right), **Rev** (reverb send), **Dly** (delay send), mute, solo and a level meter. The overall volume is **Master** in the top bar.
 
+At the right end of the Mixer is the **Master** strip: three effects on the whole mix, in this order.
+
+- **Pump**: pick a **Key** track (usually the kick). Each time it plays, the rest of the mix is pushed down and then comes back up, for a pumping, breathing groove (often called sidechain). **Depth** is how far the rest goes down, **Release** how long it takes to come back. The key track itself is not pushed down. **Off** turns the pump off.
+- **EQ**: the tone of the whole mix. **Low** is the bass (below 120 Hz), **Mid** the middle (around 1 kHz) and **High** the treble (above 8 kHz). Each goes from -12 to +12 dB; 0 dB leaves it as it is.
+- **Compressor**: evens out the loudness. Anything louder than **Thresh** (threshold) is turned down, by the **Ratio**: at 4:1, 4 dB over becomes 1 dB over. **Attack** is how fast it turns down, **Release** how fast it lets go, and **Makeup** turns the whole mix back up afterwards. **Thresh** at 0 dB shows **Off**. The **Reduction** meter shows how much it is turning the mix down as the beat plays.
+
+All three are saved with the project, play in exports and in the plugin, and can be undone. A new project starts with them all off, so it sounds exactly as before. Double-click a knob to put it back to its starting value.
+
 ## 5. Beat tools
 
 The tabs under the grid write and change beats for you. Everything they do can be undone with **Ctrl+Z**, and locked steps are always left alone.
@@ -244,7 +252,7 @@ Click **Export WAV** in the top bar (or press **Ctrl+E**) and choose a format:
 | Format | What you get |
 | --- | --- |
 | WAV mix | One stereo audio file of the whole beat, 24-bit, 44.1 kHz |
-| Stems (one WAV per track) | One file per audible track, all the same length so they line up in a DAW. Mute and solo are respected |
+| Stems (one WAV per track) | One file per audible track, all the same length so they line up in a DAW. Mute and solo are respected. Stems are taken before the Master strip (pump, EQ and compressor), so you can mix them yourself |
 | MIDI | A MIDI file with the drum notes on channel 10, using General MIDI drum notes (without step pitch and filter) |
 
 If the project has a song, choose whether to export the current **Pattern** (and how many bars) or the whole **Song**, played once. Effect tails such as reverb ring out at the end. The metronome is never included. The same project always exports exactly the same sound.
@@ -291,7 +299,7 @@ The app's installer copies the plugins for you, into your own plugin folders (`%
 
 - **Timing**: the plugin follows the DAW's tempo and play position. Patterns line up with bar 1, and a pattern you pick while playing takes over at the next bar. When the DAW is stopped, Play on the plugin's screen previews the beat at the project's tempo.
 - **Saving**: your beat is saved inside the DAW project, so there is nothing extra to save.
-- **Outputs**: a stereo mix plus 16 separate stereo outputs (34 channels in all), one per track, for mixing each drum on its own channel in the DAW.
+- **Outputs**: a stereo mix plus 16 separate stereo outputs (34 channels in all), one per track, for mixing each drum on its own channel in the DAW. The Master strip (pump, EQ and compressor) works on the stereo mix; the separate outputs are taken before it.
 - **MIDI**: notes sent into the plugin play the pads. The plugin also sends the beat out as MIDI notes (one note per pad, channel 10) so you can drive other instruments.
 - **DAW controls**: master volume, play the song, pattern, send MIDI, and a mute and volume for each track can be automated in the DAW.
 - **Sounds**: kits, synths, effects, delay and reverb play as in the app. Sounds you imported in the app play in the plugin too. The plugin keeps its own list of sample folders. New and Share work in the plugin too: a template becomes the DAW project's beat, and Share makes a code or a .bdbeat file. There is no Copy link in the plugin, because a badaboom:// link opens the app, not the plugin.
@@ -426,6 +434,20 @@ Click the badaboom:// link, or double-click the .bdbeat file. For a code, click 
 3. Click **Filter** above the lane, then drag some steps lower to make them darker, such as every other hi-hat.
 4. To put a step back, drag its Pitch bar to the middle line or its Filter bar to the top, or press **Ctrl+Z**.
 
+### 9.24 Make the beat pump
+
+1. Open the **Mixer** tab and scroll to the **Master** strip at the right.
+2. Under **Pump**, set **Key** to the kick track, such as **1 Kick**.
+3. Press **Space** to play. Turn **Depth** up for a stronger pump, and **Release** up for a slower, longer swell, or down for a tighter one. Pads, hats and synths pump the most.
+4. To stop it, set **Key** back to **Off**.
+
+### 9.25 Make the mix louder and punchier
+
+1. Open the **Mixer** tab and find the **Compressor** on the **Master** strip.
+2. Turn **Thresh** down to about -18 dB while the beat plays. The **Reduction** meter shows how much the loud parts are being turned down.
+3. Turn **Makeup** up a few dB to bring the whole mix back up. If the **CLIP** light comes on, turn **Makeup** or **Master** down a little.
+4. For more weight or sparkle, nudge **Low** or **High** under **EQ** up by 2 to 4 dB.
+
 ## 10. Keyboard shortcuts and troubleshooting
 
 ### Keyboard shortcuts
@@ -479,7 +501,7 @@ While **Keys play pads** is on, the pad letters play drums instead of their shor
 | The plugin is not in my DAW | Check the plugin files are in `%LOCALAPPDATA%\Programs\Common\VST3` and `\CLAP`, and that those folders are in the DAW's plugin paths, then rescan. Close the DAW before reinstalling the app |
 | A shared beat plays different sounds | Sounds the sender imported can't travel in a code, so those tracks play the factory sound. Ask them to send the saved project folder instead |
 | A badaboom:// link doesn't open the app | Install Ba-da-boom 0.1.4 or later, which registers the link with Windows |
-| A project or beat says it is from a newer version | It was made with a newer Ba-da-boom, for example one that uses step pitch or filter (0.1.5). Update the app, then open it again |
+| A project or beat says it is from a newer version | It was made with a newer Ba-da-boom, for example one that uses step pitch or filter (0.1.5) or the Master strip (0.1.6). Update the app, then open it again |
 | Something else went wrong | Open **About → Show error log** and send the log to the developer |
 
 ## 11. Glossary
@@ -497,29 +519,34 @@ While **Keys play pads** is on, the pad letters play drums instead of their shor
 | BPM | Beats per minute: the speed (tempo) of the beat |
 | Break | A section where the beat thins out or drops away, before it comes back. Also a famous drum loop, such as the Amen break |
 | Build | A section that gets busier and louder, leading into a drop or chorus |
-| CLAP | A modern plugin format for music software, alongside VST3 |
 | Choke group | Tracks that cut each other off, like an open hi-hat silenced by a closed one |
+| CLAP | A modern plugin format for music software, alongside VST3 |
 | Clip | When the sound is too loud and distorts. The CLIP light warns you |
+| Compressor | An effect that evens out loudness by turning down whatever goes over the threshold. On the Master strip in the Mixer |
 | DAW | Digital audio workstation: music software such as REAPER, FL Studio or Ableton Live |
 | dBFS | Decibels relative to full scale. 0 dBFS is the loudest a digital sound can be |
 | Decay | How quickly a sound falls from its peak |
 | Delay | An echo effect. Dly in the Mixer is how much of a track goes to it |
 | Downsample | An effect that lowers the sample rate for a gritty, lo-fi sound |
 | Drop | The big, full section of a dance or drum & bass track |
+| EQ (equaliser) | Turns parts of the tone up or down: bass, middle or treble. On the Master strip in the Mixer |
 | Euclidean rhythm | Hits spread as evenly as possible over a number of steps; many world rhythms work this way |
 | Feel | The style of human timing: natural, laid back (late), pushed (early) or tight |
 | Fill | A short burst of extra drums, often at the end of a phrase, leading into the next part |
 | Follow | Turns the grid's pages with the playhead while playing |
 | Form | The plan of sections in a whole track, such as Song or Club |
+| Gain reduction | How much the compressor is turning the sound down at a moment, in dB. The Reduction meter on the Master strip |
 | General MIDI drums | The standard note numbers for drums on MIDI channel 10, such as 36 kick, 38 snare, 42 closed hi-hat |
 | Ghost note | A very soft hit that adds groove without standing out |
 | High-pass | A filter that removes the low, bassy part of a sound |
 | Humanise | Small changes to timing and loudness so a beat sounds played by a person |
+| Key track | The track that drives the pump. Usually the kick |
 | Kit | A set of drum sounds that go together, such as a TR-808 |
 | Lane | One track's row of steps in a pattern |
 | Limiter (LIM) | A safety stage that turns the sound down before it can clip |
 | Locked step | A step the generators won't change |
 | Low-pass | A filter that removes the high, bright part of a sound |
+| Makeup gain | Gain added after the compressor, to bring the quieter, compressed mix back up |
 | Master | The overall volume of everything |
 | Metronome (Click) | A ticking click that keeps time. It is never exported |
 | Microtiming | Moving a step slightly early or late (the Timing lane) |
@@ -531,7 +558,9 @@ While **Keys play pads** is on, the pad letters play drums instead of their shor
 | Plugin | A version of the app that runs inside a DAW |
 | Polymeter | Tracks of different lengths looping against each other |
 | Probability (Chance) | How likely a step is to play each time round |
+| Pump (sidechain) | The rest of the mix dips each time the key track plays, then swells back. Popular in house and EDM |
 | Ratchet | A step played several times in quick succession, like a roll |
+| Ratio | How hard a compressor turns down: at 4:1, a sound 4 dB over the threshold comes out 1 dB over |
 | Release | How long a sound rings on after the step ends |
 | Resonance | A boost at the filter's edge that gives a whistling, squelchy tone |
 | Reverb | An effect that adds the sound of a room or hall. Rev in the Mixer |
@@ -552,6 +581,7 @@ While **Keys play pads** is on, the pad letters play drums instead of their shor
 | Template | A starting point for a new project, built in or saved by you |
 | Tempo | The speed of the music, in BPM |
 | Theme | The app's colours: dark, light or the same as Windows |
+| Threshold | The level a compressor starts working at. Below it, the sound is left alone |
 | Track | One row of the grid, playing one sound |
 | Variant | Another version of a named beat in the Beat library |
 | Velocity (Loudness) | How hard a step hits |
@@ -587,6 +617,7 @@ Topics from A to Z. Click a number to jump to that section; numbers such as 9.1 
 - CLAP plugin: [8](#8-the-vst3-and-clap-plugin), [9.13](#913-use-ba-da-boom-in-your-daw)
 - CLIP light: [2](#2-getting-started), [10](#10-keyboard-shortcuts-and-troubleshooting)
 - Complete my beat: [5](#5-beat-tools)
+- Compressor: [4](#4-sounds), [9.25](#925-make-the-mix-louder-and-punchier)
 - Copy and paste: [3](#3-making-beats), [10](#10-keyboard-shortcuts-and-troubleshooting)
 - Crash recovery: [7](#7-saving-exporting-sharing-and-updates), [9.17](#917-get-work-back-after-a-crash)
 
@@ -599,6 +630,7 @@ Topics from A to Z. Click a number to jump to that section; numbers such as 9.1 
 **E**
 
 - Effects: [4](#4-sounds)
+- EQ (equaliser): [4](#4-sounds), [9.25](#925-make-the-mix-louder-and-punchier)
 - Error log: [10](#10-keyboard-shortcuts-and-troubleshooting)
 - Euclidean rhythms: [5](#5-beat-tools)
 - Exporting: [7](#7-saving-exporting-sharing-and-updates), [9.11](#911-export-your-beat-as-an-audio-file), [9.12](#912-export-each-drum-separately-for-a-daw)
@@ -614,6 +646,7 @@ Topics from A to Z. Click a number to jump to that section; numbers such as 9.1 
 
 **G**
 
+- Gain reduction (Reduction meter): [4](#4-sounds)
 - Generate tab: [5](#5-beat-tools)
 - Glossary: [11](#11-glossary)
 - Grid: [2](#2-getting-started), [3](#3-making-beats), [9.3](#93-make-a-beat-from-scratch)
@@ -638,10 +671,13 @@ Topics from A to Z. Click a number to jump to that section; numbers such as 9.1 
 - Light mode: [9.1](#91-switch-between-dark-and-light-mode)
 - Locked steps: [3](#3-making-beats), [5](#5-beat-tools)
 - Look (Settings): [9.1](#91-switch-between-dark-and-light-mode)
+- Louder mix: [9.25](#925-make-the-mix-louder-and-punchier)
 - Loudness (velocity): [3](#3-making-beats)
 
 **M**
 
+- Makeup gain: [4](#4-sounds), [9.25](#925-make-the-mix-louder-and-punchier)
+- Master strip (pump, EQ, compressor): [4](#4-sounds), [9.24](#924-make-the-beat-pump), [9.25](#925-make-the-mix-louder-and-punchier)
 - Master volume: [2](#2-getting-started), [4](#4-sounds)
 - Metronome: [2](#2-getting-started), [10](#10-keyboard-shortcuts-and-troubleshooting)
 - MIDI controllers: [6](#6-playing-live), [10](#10-keyboard-shortcuts-and-troubleshooting)
@@ -669,6 +705,7 @@ Topics from A to Z. Click a number to jump to that section; numbers such as 9.1 
 - Pitch, per step: [3](#3-making-beats), [9.23](#923-tune-or-darken-single-steps)
 - Plugin (VST3 and CLAP): [8](#8-the-vst3-and-clap-plugin), [9.13](#913-use-ba-da-boom-in-your-daw)
 - Pocket Operations beats: [5](#5-beat-tools)
+- Pump (sidechain): [4](#4-sounds), [9.24](#924-make-the-beat-pump)
 
 **R**
 
@@ -687,8 +724,9 @@ Topics from A to Z. Click a number to jump to that section; numbers such as 9.1 
 - Seed: [3](#3-making-beats), [5](#5-beat-tools)
 - Semitones: [3](#3-making-beats), [11](#11-glossary)
 - Settings: [6](#6-playing-live), [9.1](#91-switch-between-dark-and-light-mode), [9.15](#915-choose-which-speakers-or-headphones-to-use)
-- SmartScreen warning: [2](#2-getting-started), [10](#10-keyboard-shortcuts-and-troubleshooting)
 - Sharing beats: [7](#7-saving-exporting-sharing-and-updates), [9.21](#921-share-a-beat-with-someone), [9.22](#922-open-a-beat-someone-sent-you)
+- Sidechain: see Pump
+- SmartScreen warning: [2](#2-getting-started), [10](#10-keyboard-shortcuts-and-troubleshooting)
 - Song mode: [3](#3-making-beats), [9.10](#910-put-patterns-in-order-as-a-song)
 - Sound output (sound card): [9.15](#915-choose-which-speakers-or-headphones-to-use), [10](#10-keyboard-shortcuts-and-troubleshooting)
 - Sound panel: [4](#4-sounds)

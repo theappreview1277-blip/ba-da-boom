@@ -1,3 +1,4 @@
+#include <algorithm>
 #include "play_model.h"
 #include <cmath>
 #include <limits>
@@ -130,6 +131,24 @@ PlayModel parsePlayModel(const std::string& text) {
             const int i = (*nm)[n].is_number() ? (*nm)[n].get<int>() : -1;
             m.noteMap[n] = i >= 0 && i < static_cast<int>(m.tracks.size()) ? i : -1;
         }
+    if (auto ms = j.find("master"); ms != j.end() && ms->is_object()) {
+        const json& o = *ms;
+        MasterParams& mp = m.master;
+        mp.on = true;
+        mp.eqLow = std::clamp(num(o, "eqLow", 0), -12.0, 12.0);
+        mp.eqMid = std::clamp(num(o, "eqMid", 0), -12.0, 12.0);
+        mp.eqHigh = std::clamp(num(o, "eqHigh", 0), -12.0, 12.0);
+        mp.compThreshold = std::clamp(num(o, "compThreshold", 0), -40.0, 0.0);
+        mp.compRatio = std::clamp(num(o, "compRatio", 4), 1.5, 20.0);
+        mp.compAttack = std::clamp(num(o, "compAttack", 10), 0.1, 100.0);
+        mp.compRelease = std::clamp(num(o, "compRelease", 150), 10.0, 1000.0);
+        mp.compMakeup = std::clamp(num(o, "compMakeup", 0), 0.0, 18.0);
+        mp.pumpTrack = static_cast<int>(num(o, "pumpTrack", -1));
+        if (mp.pumpTrack >= static_cast<int>(m.tracks.size())) mp.pumpTrack = -1;
+        mp.pumpDepth = std::clamp(num(o, "pumpDepth", 0), 0.0, 1.0);
+        mp.pumpRelease = std::clamp(num(o, "pumpRelease", 200), 20.0, 800.0);
+        mp.pump = o.value("pump", false) && mp.pumpTrack >= 0 && mp.pumpDepth > 0;
+    }
     const json samples = j.value("samples", json::object());  // kept alive: items() refers into it
     for (auto& [k, v] : samples.items()) m.samples[k] = {str(v, "file"), str(v, "source")};
     return m;

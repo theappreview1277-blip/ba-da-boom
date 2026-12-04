@@ -97,6 +97,7 @@ double sawBlep(double phase, double dt) {
 
 void Engine::prepare(double sampleRate) {
     sr_ = sampleRate;
+    master_.prepare(sr_);
     // The synths' wave tables, built here and not on the audio thread.
     for (int i = 0; i < 4; i++) waves_[static_cast<size_t>(i)] = WaveTables::get(static_cast<WaveTables::Wave>(i), sr_);
     // noise.mjs getNoiseBuffer, 2 seconds each.
@@ -525,7 +526,9 @@ void Engine::stopAll(double time) {
     }
 }
 
-void Engine::render(double time, int frames, float* mixL, float* mixR, float* const* tracks, double masterVolume, bool clip) {
+void Engine::render(double time, int frames, float* mixL, float* mixR, float* const* tracks, double masterVolume, bool clip, const MasterParams* master) {
+    static const MasterParams off;
+    master_.set(master ? *master : off);
     for (int f = 0; f < frames; f++) {
         mixL[f] = mixR[f] = 0;
         if (tracks)
@@ -550,6 +553,10 @@ void Engine::renderChunk(double time, int frames, int offset, int total, float* 
     sentReverb_.fill(false);
     mixL += offset;
     mixR += offset;
+    // The pump track's own sound (its orbit output in the app), the master bus's key.
+    const int key = master_.pumpTrack();
+    if (key >= 0)
+        for (auto& ch : key_) std::fill(ch.begin(), ch.begin() + frames, 0.f);
     for (auto& v : voices_) {
         if (!v.active) continue;
         const SampleData* sp = v.sample;
@@ -708,6 +715,10 @@ void Engine::renderChunk(double time, int frames, int offset, int total, float* 
             peaks_[ti] = std::max(peaks_[ti], std::max(std::abs(ol), std::abs(orr)));
             mixL[f] += ol;
             mixR[f] += orr;
+            if (v.track == key) {
+                key_[0][static_cast<size_t>(f)] += ol;
+                key_[1][static_cast<size_t>(f)] += orr;
+            }
             if (tl) tl[f] += ol;
             if (tr) tr[f] += orr;
         }
@@ -724,7 +735,7 @@ void Engine::renderChunk(double time, int frames, int offset, int total, float* 
         const long long ringFrames = static_cast<long long>(reverbIr_[0]->length) + ConvolverIr::kBlock2;
         const bool sent = sentReverb_[static_cast<size_t>(t)];
         bool ownReverb = false;
-        if (b.reverbOn && (b.ownIr || tl || tr)) {
+        if (b.reverbOn && (b.ownIr || tl || tr || t == key)) {
             b.reverbRinging = sent ? ringFrames : b.reverbRinging - frames;
             ownReverb = b.reverbRinging > 0;
         } else if (b.reverbOn && sent) {
@@ -774,6 +785,10 @@ void Engine::renderChunk(double time, int frames, int offset, int total, float* 
             peaks_[static_cast<size_t>(t)] = std::max(peaks_[static_cast<size_t>(t)], std::max(std::abs(l), std::abs(r)));
             mixL[f] += l;
             mixR[f] += r;
+            if (t == key) {
+                key_[0][static_cast<size_t>(f)] += l;
+                key_[1][static_cast<size_t>(f)] += r;
+            }
             if (tl) tl[offset + f] += l;
             if (tr) tr[offset + f] += r;
         }
@@ -788,6 +803,7 @@ void Engine::renderChunk(double time, int frames, int offset, int total, float* 
             mixR[f] += sharedReverb_[1].process(sharedSend_[1][static_cast<size_t>(f)]);
         }
     }
+    master_.process(mixL, mixR, key >= 0 ? key_[0].data() : nullptr, key >= 0 ? key_[1].data() : nullptr, frames);
 }
 
 Rendered renderOffline(const PlayModel& m, const SampleSet& s, int pattern, int bars, double sampleRate, double tailSeconds) {
@@ -820,7 +836,7 @@ Rendered renderOffline(const PlayModel& m, const SampleSet& s, int pattern, int 
             }
             next++;
         }
-        engine->render(t0, n, out.left.data() + pos, out.right.data() + pos, nullptr, m.masterVolume);
+        engine->render(t0, n, out.left.data() + pos, out.right.data() + pos, nullptr, m.masterVolume, true, &m.master);
     }
     // exportWav.ts trimTail: cut after the last sound above -80 dBFS, with a 10 ms fade.
     const auto musicalFrames = static_cast<size_t>(std::ceil(musical * sampleRate));
