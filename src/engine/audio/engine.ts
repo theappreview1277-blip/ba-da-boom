@@ -8,7 +8,7 @@
 import { cpsFromBpm, METRONOME_ORBIT, patternFromModel, soundKey } from '../strudel/fromModel';
 import { LiveSource, nextBar, nextStep } from '../strudel/liveSource';
 import { songLength, songPattern, songPosition } from '../strudel/song';
-import { silence } from '../strudel/strudel';
+import { silence, type StrudelPattern } from '../strudel/strudel';
 import { currentPattern } from '../../model/ops';
 import { masterFxOf, type Project, type SampleRef } from '../../model/types';
 import { pumpOrbit } from './masterFx';
@@ -68,6 +68,10 @@ export class AudioEngine {
   songMode = false;
   /** While the song plays: the cycle it started at, and the cycle a pattern switch ends it (or Infinity). */
   private songSpan: { origin: number; until: number } | null = null;
+  /** While following a MIDI clock: its tempo (instead of the project's), and how much faster or slower to play to stay in step. */
+  private clock: { bpm: number; rate: number } | null = null;
+  /** The Code tab's pattern while it plays instead of the grid (until a stop or a pattern switch). */
+  private code: StrudelPattern | null = null;
   onSampleStatus?: (id: string, status: SampleStatus) => void;
   onError?: (message: string) => void;
 
@@ -225,10 +229,33 @@ export class AudioEngine {
     return { index: -1, pass: 0, finished: rel >= songLength(this.project.song) + 2 * cpsFromBpm(this.project.bpm) };
   }
 
+  /** Whether the Code tab's code is what plays now. */
+  get playingCode() {
+    return this.isPlaying && this.code !== null;
+  }
+
+  /**
+   * Play the Code tab's pattern instead of the grid. While anything plays, the code takes over at
+   * the next bar line, so it stays in time; grid edits don't change what plays until a stop.
+   */
+  async playCode(p: StrudelPattern) {
+    if (!this.project) return;
+    if (this.isPlaying) {
+      const at = nextBar(this.scheduler.lastEnd);
+      this.code = p;
+      this.queued = null;
+      this.songSpan = null;
+      this.live.schedule(p, at, at);
+      return;
+    }
+    await this.play(p);
+  }
+
   /** Switch between song and pattern playback. While playing, the change happens at the next bar. */
   setSongMode(on: boolean) {
     this.songMode = on;
     if (!this.project || !this.isPlaying) return;
+    this.code = null;
     const playingSong = this.songActiveAt(this.scheduler.lastEnd);
     if (on && !playingSong && this.project.song.length) {
       this.settleQueued(this.scheduler.lastEnd);
@@ -255,8 +282,8 @@ export class AudioEngine {
     this.master?.setVolume(project.masterVolume);
     if (getAudioContext() === this.ac) this.applyMasterFx();
     if (!this.scheduler) return;
-    this.scheduler.setCps(cpsFromBpm(project.bpm));
-    if (!this.isPlaying) return;
+    this.scheduler.setCps(this.cps());
+    if (!this.isPlaying || this.code) return;
     this.settleQueued(this.scheduler.lastEnd);
     const from = nextStep(this.scheduler.lastEnd);
     const span = this.songSpan;
@@ -280,9 +307,12 @@ export class AudioEngine {
       this.playingPatternId = patternId;
       return;
     }
+    // Leaving the code: the pattern takes over at the next bar.
+    const fromCode = this.code !== null;
+    this.code = null;
     this.settleQueued(this.scheduler.lastEnd);
     const inSong = this.songActiveAt(this.scheduler.lastEnd) || (this.songSpan && this.scheduler.lastEnd < this.songSpan.origin);
-    if (!inSong && patternId === this.playingPatternId && !this.queued) return;
+    if (!inSong && !fromCode && patternId === this.playingPatternId && !this.queued) return;
     const at = nextBar(this.scheduler.lastEnd);
     // Leaving the song: it plays until the bar line, then the pattern takes over.
     if (this.songSpan) this.songSpan.until = Math.max(this.songSpan.origin, at);
@@ -308,21 +338,26 @@ export class AudioEngine {
     return this.isPlaying ? this.playingPatternId : null;
   }
 
-  async play() {
+  /** Start playback: the grid (or the song), or the Code tab's pattern when one is given. */
+  async play(code?: StrudelPattern) {
     if (!this.project) return;
     if (this.stopping) await this.stopping;
     await this.clockRunning();
     if (this.isPlaying) return;
     this.playingPatternId = this.project.currentPatternId;
     this.queued = null;
-    if (this.songMode && this.project.song.length) {
+    this.code = code ?? null;
+    if (code) {
+      this.songSpan = null;
+      this.live.reset(code);
+    } else if (this.songMode && this.project.song.length) {
       this.songSpan = { origin: 0, until: Infinity };
       this.live.reset(this.buildSong(this.project));
     } else {
       this.songSpan = null;
       this.live.reset(this.build(this.project, this.playingPatternId));
     }
-    this.scheduler.setCps(cpsFromBpm(this.project.bpm));
+    this.scheduler.setCps(this.cps());
     await this.scheduler.start();
   }
 
@@ -336,6 +371,7 @@ export class AudioEngine {
     this.scheduler.stop();
     this.queued = null;
     this.songSpan = null;
+    this.code = null;
     this.master.mute(this.ac.currentTime, 0.01);
     this.stopping = new Promise<void>((resolve) => {
       setTimeout(() => {
@@ -348,6 +384,52 @@ export class AudioEngine {
       }, 40);
     });
     return this.stopping;
+  }
+
+  /** The tempo playback runs at: the MIDI clock's while following one, else the project's. */
+  private cps() {
+    return this.clock ? cpsFromBpm(this.clock.bpm) * this.clock.rate : cpsFromBpm(this.project?.bpm ?? 120);
+  }
+
+  /** Follow a MIDI clock's tempo (null: back to the project's), playing `rate` times as fast to catch up. */
+  setClockTempo(bpm: number | null, rate = 1) {
+    this.clock = bpm ? { bpm, rate } : null;
+    this.scheduler?.setCps(this.cps());
+  }
+
+  get clockBpm(): number | null {
+    return this.clock?.bpm ?? null;
+  }
+
+  /**
+   * When the music at `bar` (counted from the start of playback) reaches the speakers, in
+   * performance.now() milliseconds; null when stopped.
+   */
+  timeOfBar(bar: number): number | null {
+    const s = this.scheduler as any;
+    if (!s?.started) return null;
+    // A tempo change applies from the end of what has been scheduled, at the next clock tick.
+    const pending = s.num_ticks_since_cps_change === 0 || s.seconds_at_cps_change == null;
+    const t = pending
+      ? (bar - s.lastEnd) / s.cps + s.lastTick + (s.clock?.duration ?? 0.05) + s.latency
+      : (bar - s.num_cycles_at_cps_change) / s.cps + s.seconds_at_cps_change + s.latency;
+    return this.perfTimeOf(t);
+  }
+
+  /** The bar reaching the speakers at a performance.now() time, or null when stopped. */
+  barAt(perfMs: number): number | null {
+    const c = this.audibleCycle();
+    if (c == null) return null;
+    return c + ((perfMs - performance.now()) / 1000) * (this.scheduler as any).cps;
+  }
+
+  /** An audio-clock time as the performance.now() time it is heard. */
+  private perfTimeOf(t: number): number {
+    const ts = this.ac.getOutputTimestamp?.();
+    if (ts && ts.contextTime !== undefined && ts.performanceTime !== undefined && ts.performanceTime > 0)
+      return ts.performanceTime + (t - ts.contextTime) * 1000;
+    const outLatency = (this.ac.outputLatency || 0) + (this.ac.baseLatency || 0);
+    return performance.now() + (t + outLatency - this.ac.currentTime) * 1000;
   }
 
   /** The cycle (bar) currently reaching the speakers, or null when stopped. */

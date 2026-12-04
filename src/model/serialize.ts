@@ -3,6 +3,7 @@ import { factorySampleRefs } from './factory';
 import { ASSIGNABLE_KEY } from './live';
 import { readTrackPlan } from './arrange';
 import {
+  MAX_CODE,
   MAX_SONG_BARS,
   MAX_STEPS,
   STEP_PITCH_RANGE,
@@ -159,6 +160,7 @@ export function parseProject(text: string): Project {
   //         filters and effects; readSound gives each its "off" default.
   // 4 -> 5: steps gained `pitch` (0) and `filter` (1, open), which readStep defaults.
   // 5 -> 6: the master bus (`master`: pump, EQ, compressor), off when left out.
+  // 6 -> 7: the Code tab's Strudel code (`code`), empty when left out.
 
   const tracks: Track[] = (Array.isArray(p.tracks) ? p.tracks : []).map((t, i) => {
     const o = obj(t);
@@ -216,6 +218,7 @@ export function parseProject(text: string): Project {
     samples,
     ...(readTrackPlan(p.trackPlan) ? { trackPlan: readTrackPlan(p.trackPlan) } : {}),
     ...withMaster(readMasterFx(p.master, new Set(tracks.map((t) => t.id)))),
+    ...(typeof p.code === 'string' && p.code.trim() ? { code: p.code.slice(0, MAX_CODE) } : {}),
   };
 }
 
@@ -242,6 +245,6 @@ export function serializeProject(project: Project): string {
     sound: Object.fromEntries(Object.entries(t.sound).filter(([k, v]) => k === 'sampleId' || v !== d[k])),
   }));
   // A master bus that changes nothing is left out, like a project made before it existed.
-  const { master, ...rest } = project;
-  return JSON.stringify({ ...rest, tracks, patterns, ...withMaster(master && masterFxActive(master) ? master : undefined) });
+  const { master, code, ...rest } = project;
+  return JSON.stringify({ ...rest, tracks, patterns, ...withMaster(master && masterFxActive(master) ? master : undefined), ...(code?.trim() ? { code } : {}) });
 }

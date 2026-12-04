@@ -72,6 +72,8 @@ export async function run(t) {
         const r = pad.getBoundingClientRect();
         const cycle = window.__engine.patternCycle();
         pad.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0, clientX: r.left + 5, clientY: r.top + r.height * at }));
+        // The app reads its clock between these two readings; under load they can be ms apart.
+        window.__hitAfter = window.__engine.patternCycle();
         return cycle;
       },
       [i, at],
@@ -143,8 +145,10 @@ export async function run(t) {
     await win.keyboard.press('Space');
     const pos = c * 16;
     const near = Math.round(pos);
+    const posAfter = (await win.evaluate(() => window.__hitAfter)) * 16;
     const st = (await laneOf(4))[((near % 16) + 16) % 16];
-    t.check('with Snap off a hit keeps how early or late it was', st?.on && Math.abs(st.micro - (pos - near)) < 0.02, st && `${st.micro} vs ${(pos - near).toFixed(3)}`);
+    const lo = pos - near - 0.02, hi = posAfter - near + 0.02;
+    t.check('with Snap off a hit keeps how early or late it was', st?.on && st.micro >= lo && st.micro <= hi, st && `${st.micro} in ${lo.toFixed(3)}..${hi.toFixed(3)}`);
     await win.check('.pads-head input[type=checkbox] >> nth=0');
 
     // 4. Letter keys play pads.

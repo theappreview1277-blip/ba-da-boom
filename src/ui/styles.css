@@ -2280,3 +2280,61 @@ button.link {
 .master-gr-fill {
   transform: scaleX(0);
 }
+
+/* The Code tab: Strudel code to edit and play. */
+.code-tool {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 6px;
+  height: 100%;
+  min-height: 160px;
+}
+.code-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+.code-status {
+  font-size: 12px;
+  color: var(--accent);
+}
+.code-edit {
+  flex: 1 1 auto;
+  min-height: 120px;
+  width: 100%;
+  box-sizing: border-box;
+  resize: vertical;
+  font: 13px/1.5 ui-monospace, Consolas, 'Cascadia Mono', monospace;
+  tab-size: 2;
+  white-space: pre;
+  overflow: auto;
+  padding: 8px;
+  color: inherit;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  user-select: text;
+}
+.code-edit.bad {
+  border-color: var(--warn);
+}
+.code-error {
+  margin: 0;
+  color: var(--warn);
+  font-size: 12px;
+}
+.code-sounds {
+  margin: 0;
+}
+
+/* Following a MIDI clock: its tempo next to the BPM. */
+.clock-badge {
+  font-size: 11px;
+  padding: 2px 6px;
+  border: 1px solid var(--accent);
+  border-radius: var(--radius);
+  color: var(--accent);
+  white-space: nowrap;
+}

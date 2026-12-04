@@ -36,7 +36,7 @@ export const CHANNELS = {
   updateInstall: 'bdb:update-install',
 } as const;
 
-export const TOOL_TABS = ['library', 'beats', 'track', 'generate', 'pads', 'mixer'] as const;
+export const TOOL_TABS = ['library', 'beats', 'track', 'generate', 'pads', 'mixer', 'code'] as const;
 export type ToolTab = (typeof TOOL_TABS)[number];
 export const STEP_LANES = ['velocity', 'probability', 'micro', 'pitch', 'filter'] as const;
 /** The look: follow Windows' light or dark setting, or always dark, or always light. */
@@ -60,6 +60,10 @@ export interface SoundSettings {
   padKeys?: boolean;
   /** Recorded hits go to the nearest step (true) or keep their exact timing (false). */
   quantise?: boolean;
+  /** The MIDI input whose clock playback follows (tempo, start and stop); unset means none. */
+  clockIn?: string;
+  /** The MIDI output our clock is sent to; unset means none. */
+  clockOut?: string;
 }
 
 export interface OpenResult {

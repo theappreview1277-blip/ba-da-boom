@@ -66,6 +66,8 @@ const suites = [
   ['./share.mjs', 'Templates and sharing beats'],
   ['./steptone.mjs', 'Per-step pitch and filter'],
   ['./masterfx.mjs', 'Master bus: pump, EQ and compressor'],
+  ['./code.mjs', 'Code tab (Strudel)'],
+  ['./midiclock.mjs', 'MIDI clock: follow and send'],
 ];
 for (const [file, name] of suites) {
   const s = suite(name);

@@ -1,12 +1,12 @@
 # Ba-da-boom User Manual
 
-For version 0.1.6. An editable copy of this manual is kept as a Claude doc; this file is the copy that ships with the source.
+For version 0.1.7. An editable copy of this manual is kept as a Claude doc; this file is the copy that ships with the source.
 
 **Contents:** [1. Welcome](#1-welcome) · [2. Getting started](#2-getting-started) · [3. Making beats](#3-making-beats) · [4. Sounds](#4-sounds) · [5. Beat tools](#5-beat-tools) · [6. Playing live](#6-playing-live) · [7. Saving, exporting, sharing and updates](#7-saving-exporting-sharing-and-updates) · [8. The VST3 and CLAP plugin](#8-the-vst3-and-clap-plugin) · [9. How-tos](#9-how-tos) · [10. Keyboard shortcuts and troubleshooting](#10-keyboard-shortcuts-and-troubleshooting) · [11. Glossary](#11-glossary) · [12. Index](#12-index)
 
 ## 1. Welcome
 
-Ba-da-boom is a drum machine for Windows: pick a beat, press Space to play it, then make it yours. This manual covers version 0.1.6.
+Ba-da-boom is a drum machine for Windows: pick a beat, press Space to play it, then make it yours. This manual covers version 0.1.7.
 
 What it can do:
 
@@ -26,7 +26,7 @@ Tip: rest the mouse on almost any button or slider in the app and a short note p
 
 ### Installing
 
-Download `Ba-da-boom-Setup-0.1.6-x64-unsigned.exe` from the [releases page](https://github.com/theappreview1277-blip/ba-da-boom/releases/latest) and double-click it. It installs for your Windows user only and needs no administrator rights. The app goes in `%LOCALAPPDATA%\Programs\Ba-da-boom`, and the VST3 and CLAP plugins go where your music software looks for them. Start Ba-da-boom from the Start menu. The installer also lets Windows open .badaboom projects, .bdbeat beat files and badaboom:// beat links in the app.
+Download `Ba-da-boom-Setup-0.1.7-x64-unsigned.exe` from the [releases page](https://github.com/theappreview1277-blip/ba-da-boom/releases/latest) and double-click it. It installs for your Windows user only and needs no administrator rights. The app goes in `%LOCALAPPDATA%\Programs\Ba-da-boom`, and the VST3 and CLAP plugins go where your music software looks for them. Start Ba-da-boom from the Start menu. The installer also lets Windows open .badaboom projects, .bdbeat beat files and badaboom:// beat links in the app.
 
 The installer is not code-signed yet, so Windows may show "Windows protected your PC". Click **More info**, then **Run anyway**. This only happens the first time.
 
@@ -63,7 +63,7 @@ You can bring the Welcome screen back any time from **About → Welcome screen**
 | Song bar | Next to the patterns | The order the patterns play in when Song mode is on |
 | Grid | Middle | One row per track (drum sound), one square per step. Lit squares play |
 | Step lane | Under the grid | Draw each step's Loudness, Chance, Timing, Pitch or Filter |
-| Tools | Under the step lane | Tabs: Beat library, Beat intelligence, Whole track, Generate, Pads, Mixer. **Hide** folds them away |
+| Tools | Under the step lane | Tabs: Beat library, Beat intelligence, Whole track, Generate, Pads, Mixer, Code. **Hide** folds them away |
 | Sounds (sample list) | Left side | Kits and sound files to put on tracks. **Hide** folds it to a narrow Sounds strip |
 | Sound panel | Right side | Shapes the selected track's sound: pitch, envelope, filter, effects |
 | Status bar | Along the bottom | Where the project is saved, warnings, and **? Keyboard shortcuts** |
@@ -214,6 +214,19 @@ This tab knows drum patterns for 16 kinds of music, from drum & bass (two-step, 
 
 The **Seed** number on these tools means the same settings always give the same result, so you can go back to one you liked.
 
+### Code (Strudel)
+
+The **Code** tab shows your beat as code in Strudel, the live-coding language Ba-da-boom's sound engine comes from, and plays code you write.
+
+- **From the beat** writes the current pattern as code, one line per track, such as `$: s("kick ~ ~ ~ kick ~ ~ ~")`. Muted tracks are written as comments.
+- **Play code** (or **Ctrl+Enter** in the code box) plays the code instead of the grid. If something is already playing, the code takes over at the next bar, so it stays in time. Press **Play code** again after a change to hear it. **Stop** (or Space outside the code box) stops it, and the next Play plays the grid again.
+- **Copy to grid** writes what the code plays onto the current pattern: each hit goes to the track with that sound, on the step it falls in. Tracks the code doesn't play are emptied (muted tracks keep their steps). **Ctrl+Z** undoes it.
+- If the code has a mistake, a red line under the box says which line and what is wrong, and nothing plays.
+
+Sound names are your tracks' names in lower case with `_` for spaces (`kick`, `closed_hat` …), the usual short names (`bd`, `sd`, `hh`, `oh`, `cp` …) and `track1` to `track16`. The list under the box shows them. Synths are `sine`, `square`, `sawtooth`, `triangle` and `supersaw`, with `note(...)`. Double quotes hold mini-notation, such as `"bd*2 [~ sd]"`; single quotes hold plain text. The tempo is the project's BPM.
+
+The code is saved with the project. For safety it is read by Ba-da-boom's own Strudel reader and never run as a program, so a shared project can't do anything to your computer. That means Strudel's pattern functions and methods work, but not general JavaScript. The Code tab is in the app only, not in the plugin, and exports play the grid, not the code.
+
 ## 6. Playing live
 
 ### Pads
@@ -227,6 +240,15 @@ The **Pads** tab has one pad per track. Click a pad to play it.
 ### MIDI controllers
 
 Plug in a MIDI keyboard or pad controller and it plays the pads. In **Settings**, under **MIDI controller**, choose **Every connected input**, one input, or **Off** (which frees the controller for other programs). Choose how notes map to pads: the General MIDI drum layout (36 kick, 38 snare, 42 hi-hat and so on), or pads in order from C1.
+
+### MIDI clock (sync)
+
+MIDI clock keeps Ba-da-boom in time with a DAW, a drum machine or a sequencer. In **Settings**, under **MIDI clock**:
+
+- **Follow clock from**: pick the MIDI input the clock comes in on. Ba-da-boom then plays at that clock's tempo (shown as **Clock 128.0** next to the BPM), starts when it gets Start and stops when it gets Stop, and keeps its bar lines on the clock's, easing its speed by a few percent to catch up. The project's own BPM isn't changed, and it comes back when the clock goes quiet for two seconds.
+- **Send clock to**: pick a MIDI output. While Ba-da-boom plays, it sends Start, 24 clock pulses a beat (timed to when you hear the sound) and Stop, so other gear can follow it.
+
+To connect to a DAW on the same computer, you need a virtual MIDI cable such as the free loopMIDI: the DAW sends its clock into the cable, and Ba-da-boom follows it from the other end. Continue starts from the top of the pattern. In the plugin there is no MIDI clock setting, because the plugin always follows its DAW.
 
 ### Performance view
 
@@ -448,6 +470,22 @@ Click the badaboom:// link, or double-click the .bdbeat file. For a code, click 
 3. Turn **Makeup** up a few dB to bring the whole mix back up. If the **CLIP** light comes on, turn **Makeup** or **Master** down a little.
 4. For more weight or sparkle, nudge **Low** or **High** under **EQ** up by 2 to 4 dB.
 
+### 9.26 Play your beat as code
+
+1. Open the **Code** tab and click **From the beat**. Each track becomes one line of code.
+2. Press **Play code** (or **Ctrl+Enter**) to hear it.
+3. Change something, such as `s("kick ~ ~ ~ kick ~ ~ ~")` to `s("kick*4").fast(2)`, or add `.rev()` to play a line backwards, then press **Ctrl+Enter** again. The change comes in at the next bar.
+4. To keep what you hear as steps, click **Copy to grid**. **Ctrl+Z** undoes it.
+
+### 9.27 Sync Ba-da-boom with your DAW
+
+1. Install a virtual MIDI cable such as loopMIDI and add a port.
+2. In your DAW, turn on sending MIDI clock to that port.
+3. In Ba-da-boom, open **Settings** and, under **MIDI clock**, set **Follow clock from** to the port. Settings says when the clock is coming in, and the top bar shows its tempo.
+4. Press Play in the DAW: Ba-da-boom starts with it, keeps its tempo and stops with it.
+
+To have other gear follow Ba-da-boom instead, set **Send clock to** to its MIDI output and press Play here.
+
 ## 10. Keyboard shortcuts and troubleshooting
 
 ### Keyboard shortcuts
@@ -481,6 +519,7 @@ Click **? Keyboard shortcuts** in the bottom-right corner, or press **?** or **F
 | Ctrl+S / Ctrl+Shift+S | Save / save as |
 | Ctrl+O | Open a project or a .bdbeat file |
 | Ctrl+E | Export WAV, stems or MIDI |
+| Ctrl+Enter (in the code box) | Play the code |
 
 While **Keys play pads** is on, the pad letters play drums instead of their shortcuts.
 
@@ -490,6 +529,8 @@ While **Keys play pads** is on, the pad letters play drums instead of their shor
 | --- | --- |
 | Windows says "Windows protected your PC" when installing | Click **More info**, then **Run anyway**. The installer is safe but not code-signed yet |
 | No sound | Check **Master** in the top bar, and that no track is muted or soloed. In **Settings**, set **Sound output** to your speakers or **System default** |
+| Ba-da-boom doesn't follow the DAW's clock | In the DAW, turn on sending MIDI clock to the virtual cable's port, and in **Settings** pick that port under **Follow clock from**. Settings says when a clock is coming in |
+| The code doesn't play | Read the red line under the code box: it names the line with the mistake. A sound name the tracks don't know plays nothing; the list under the box shows the names you can use |
 | The sound card was unplugged | The app waits for it. Click the button to stop waiting and use the system default |
 | A track shows as missing | The sound file moved. Drop the file on the track, or pick another sound from the list |
 | The CLIP light is on | The mix is too loud. Lower **Master** or some track levels in the Mixer, then click CLIP to reset it |
@@ -501,7 +542,7 @@ While **Keys play pads** is on, the pad letters play drums instead of their shor
 | The plugin is not in my DAW | Check the plugin files are in `%LOCALAPPDATA%\Programs\Common\VST3` and `\CLAP`, and that those folders are in the DAW's plugin paths, then rescan. Close the DAW before reinstalling the app |
 | A shared beat plays different sounds | Sounds the sender imported can't travel in a code, so those tracks play the factory sound. Ask them to send the saved project folder instead |
 | A badaboom:// link doesn't open the app | Install Ba-da-boom 0.1.4 or later, which registers the link with Windows |
-| A project or beat says it is from a newer version | It was made with a newer Ba-da-boom, for example one that uses step pitch or filter (0.1.5) or the Master strip (0.1.6). Update the app, then open it again |
+| A project or beat says it is from a newer version | It was made with a newer Ba-da-boom, for example one that uses step pitch or filter (0.1.5), the Master strip (0.1.6) or code (0.1.7). Update the app, then open it again |
 | Something else went wrong | Open **About → Show error log** and send the log to the developer |
 
 ## 11. Glossary
@@ -544,6 +585,7 @@ While **Keys play pads** is on, the pad letters play drums instead of their shor
 | Kit | A set of drum sounds that go together, such as a TR-808 |
 | Lane | One track's row of steps in a pattern |
 | Limiter (LIM) | A safety stage that turns the sound down before it can clip |
+| Live coding | Making music by writing and changing code while it plays. The Code tab does this with Strudel |
 | Locked step | A step the generators won't change |
 | Low-pass | A filter that removes the high, bright part of a sound |
 | Makeup gain | Gain added after the compressor, to bring the quieter, compressed mix back up |
@@ -551,6 +593,8 @@ While **Keys play pads** is on, the pad letters play drums instead of their shor
 | Metronome (Click) | A ticking click that keeps time. It is never exported |
 | Microtiming | Moving a step slightly early or late (the Timing lane) |
 | MIDI | A way for music gear and software to send notes to each other |
+| MIDI clock | 24 pulses a beat sent over MIDI, with Start and Stop, so music programs and gear keep the same tempo and start together |
+| Mini-notation | Strudel's short way to write rhythms in quotes: "bd sd" plays two sounds in a bar, ~ is a rest, * repeats, [ ] squeezes into one step |
 | Mute / Solo | Silence a track / hear only that track |
 | Pan | Where a sound sits between the left and right speakers |
 | Pattern | One loop of a beat, named A, B, C and so on. A project can have many |
@@ -585,6 +629,7 @@ While **Keys play pads** is on, the pad letters play drums instead of their shor
 | Track | One row of the grid, playing one sound |
 | Variant | Another version of a named beat in the Beat library |
 | Velocity (Loudness) | How hard a step hits |
+| Virtual MIDI cable | A program, such as loopMIDI, that passes MIDI from one program to another on the same computer |
 | VST3 | The most common plugin format for music software |
 | WAV | A standard, high-quality audio file |
 
@@ -616,9 +661,11 @@ Topics from A to Z. Click a number to jump to that section; numbers such as 9.1 
 - Choke groups: [4](#4-sounds)
 - CLAP plugin: [8](#8-the-vst3-and-clap-plugin), [9.13](#913-use-ba-da-boom-in-your-daw)
 - CLIP light: [2](#2-getting-started), [10](#10-keyboard-shortcuts-and-troubleshooting)
+- Code tab (Strudel): [5](#5-beat-tools), [9.26](#926-play-your-beat-as-code)
 - Complete my beat: [5](#5-beat-tools)
 - Compressor: [4](#4-sounds), [9.25](#925-make-the-mix-louder-and-punchier)
 - Copy and paste: [3](#3-making-beats), [10](#10-keyboard-shortcuts-and-troubleshooting)
+- Copy to grid (code): [5](#5-beat-tools), [9.26](#926-play-your-beat-as-code)
 - Crash recovery: [7](#7-saving-exporting-sharing-and-updates), [9.17](#917-get-work-back-after-a-crash)
 
 **D**
@@ -669,8 +716,10 @@ Topics from A to Z. Click a number to jump to that section; numbers such as 9.1 
 **L**
 
 - Light mode: [9.1](#91-switch-between-dark-and-light-mode)
+- Live coding: [5](#5-beat-tools), [9.26](#926-play-your-beat-as-code)
 - Locked steps: [3](#3-making-beats), [5](#5-beat-tools)
 - Look (Settings): [9.1](#91-switch-between-dark-and-light-mode)
+- loopMIDI: [6](#6-playing-live), [9.27](#927-sync-ba-da-boom-with-your-daw)
 - Louder mix: [9.25](#925-make-the-mix-louder-and-punchier)
 - Loudness (velocity): [3](#3-making-beats)
 
@@ -680,8 +729,10 @@ Topics from A to Z. Click a number to jump to that section; numbers such as 9.1 
 - Master strip (pump, EQ, compressor): [4](#4-sounds), [9.24](#924-make-the-beat-pump), [9.25](#925-make-the-mix-louder-and-punchier)
 - Master volume: [2](#2-getting-started), [4](#4-sounds)
 - Metronome: [2](#2-getting-started), [10](#10-keyboard-shortcuts-and-troubleshooting)
+- MIDI clock (sync): [6](#6-playing-live), [9.27](#927-sync-ba-da-boom-with-your-daw)
 - MIDI controllers: [6](#6-playing-live), [10](#10-keyboard-shortcuts-and-troubleshooting)
 - MIDI export: [7](#7-saving-exporting-sharing-and-updates), [9.12](#912-export-each-drum-separately-for-a-daw)
+- Mini-notation: [5](#5-beat-tools)
 - Missing sounds: [4](#4-sounds), [10](#10-keyboard-shortcuts-and-troubleshooting)
 - Mixer: [4](#4-sounds)
 - Mute and solo: [3](#3-making-beats), [4](#4-sounds)
@@ -733,8 +784,10 @@ Topics from A to Z. Click a number to jump to that section; numbers such as 9.1 
 - Sounds like: [5](#5-beat-tools)
 - Stems: [7](#7-saving-exporting-sharing-and-updates), [9.12](#912-export-each-drum-separately-for-a-daw)
 - Step lane: [3](#3-making-beats), [9.23](#923-tune-or-darken-single-steps)
+- Strudel code: [5](#5-beat-tools), [9.26](#926-play-your-beat-as-code)
 - Strudel drum machines: [4](#4-sounds), [9.6](#96-change-the-drum-kit)
 - Swing: [9.9](#99-change-the-speed-and-swing)
+- Sync with a DAW (MIDI clock): [6](#6-playing-live), [9.27](#927-sync-ba-da-boom-with-your-daw)
 - Synths: [4](#4-sounds)
 
 **T**
@@ -755,6 +808,7 @@ Topics from A to Z. Click a number to jump to that section; numbers such as 9.1 
 
 - Variants: [5](#5-beat-tools)
 - Variation: [5](#5-beat-tools)
+- Virtual MIDI cable: [6](#6-playing-live), [9.27](#927-sync-ba-da-boom-with-your-daw)
 - VST3 plugin: [8](#8-the-vst3-and-clap-plugin), [9.13](#913-use-ba-da-boom-in-your-daw)
 
 **W**
