@@ -36,6 +36,8 @@ interface TopBarProps {
   onView: (v: 'edit' | 'perform') => void;
   onSettings: () => void;
   onAbout: () => void;
+  /** The followed MIDI clock's tempo, or null. */
+  clockBpm?: number | null;
 }
 
 export function TopBar(props: TopBarProps) {
@@ -93,6 +95,11 @@ export function TopBar(props: TopBarProps) {
           <span className="lbl">{playing ? 'Stop' : 'Play'}</span>
         </button>
         <NumberField label="BPM" value={project.bpm} min={20} max={300} decimals={1} wheel onCommit={(v, k) => onProject((p) => ({ ...p, bpm: v }), k)} title="Type a tempo (20–300) and press Enter. Arrow keys or mouse wheel: ±1, with Shift: ±10" />
+        {props.clockBpm ? (
+          <span className="clock-badge" title="Following a MIDI clock: its tempo plays instead of the BPM here (Settings, MIDI clock)">
+            Clock {props.clockBpm.toFixed(1)}
+          </span>
+        ) : null}
         <button className="small tap" onClick={props.onTap} title="Tap tempo (T): click in time with the music, the tempo follows">
           Tap
         </button>

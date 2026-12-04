@@ -49,6 +49,7 @@ import { PatternBar } from './PatternBar';
 import { ToolPanel } from './ToolPanel';
 import { playModel } from '../plugin/playModel';
 import { inPlugin } from '../plugin/bridge';
+import type { StrudelPattern } from '../engine/strudel/strudel';
 import { PluginEngine } from '../plugin/pluginEngine';
 import { AboutDialog, Dialog, ExportDialog, KeysDialog, RecoverDialog, RemovePatternDialog, UnsavedDialog, WelcomeDialog, type ExportPrefs, type Modal } from './Dialogs';
 
@@ -201,6 +202,17 @@ export function App() {
       setPlaying(false);
     }
   }, []);
+
+  /** Plays the Code tab's pattern (taking over at the next bar if something plays). */
+  const playCode = useCallback(
+    async (p: StrudelPattern) => {
+      const engine = engineRef.current;
+      if (!engine || !engineReady) return;
+      await engine.playCode(p);
+      setPlaying(engine.isPlaying);
+    },
+    [engineReady],
+  );
 
   const setSongMode = useCallback((on: boolean) => {
     songModeRef.current = on;
@@ -420,6 +432,7 @@ export function App() {
         onResetClip={() => engineRef.current?.resetClip()}
         onView={setView}
         onSettings={() => setModal({ kind: 'settings' })}
+        clockBpm={live.clockBpm}
         onAbout={async () => {
           const info = await desktop.appInfo();
           setModal({ kind: 'about', notices: info.notices, version: info.version, platform: `${info.platform} · Electron ${info.electron}`, logFile: info.logFile });
@@ -575,6 +588,8 @@ export function App() {
               onSelect={onSelect}
               mixerMeterRef={mixerMeterRef}
               onSettings={() => setModal({ kind: 'settings' })}
+              playCode={playCode}
+              stop={stop}
             />
           </section>
           <Splitter
@@ -655,6 +670,8 @@ export function App() {
             activeOutput={live.activeOutput}
             midi={live.midiState}
             lastNote={live.lastNote}
+            clockBpm={live.clockBpm}
+            inPlugin={inPlugin}
             onChange={live.saveSound}
             onOutput={live.chooseOutput}
             onTest={() => auditionTrack(state.selectedTrack)}

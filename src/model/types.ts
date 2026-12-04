@@ -4,7 +4,7 @@ import type { ArrangeOptions } from './arrange';
 // audio engine or UI should hold musical state that is not represented here.
 
 export const PROJECT_FORMAT = 'badaboom-project';
-export const PROJECT_FORMAT_VERSION = 6;
+export const PROJECT_FORMAT_VERSION = 7;
 
 export const MAX_STEPS = 64;
 export const STEPS_PER_BAR = 16;
@@ -189,7 +189,12 @@ export interface Project {
   trackPlan?: ArrangeOptions;
   /** The master bus: pump, EQ and compressor (format 6). Left out when all are off. */
   master?: MasterFx;
+  /** The Code tab's Strudel code (format 7). Left out when empty. Never run as JavaScript. */
+  code?: string;
 }
+
+/** The longest Strudel code a project keeps, in characters. */
+export const MAX_CODE = 20000;
 
 /**
  * The master bus, in this order: sidechain pump (one track ducks the rest), three-band EQ,

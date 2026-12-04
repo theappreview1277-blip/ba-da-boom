@@ -9,6 +9,7 @@ import { assignKey, assignNote, hitStep, noteName, noteToPad, padKeyList, padNot
 import { desktop } from './desktop';
 import { findOutput, listOutputs, Midi, type MidiState, type OutputDevice } from './devices';
 import type { AppCtx } from './appContext';
+import { catchUpRate, ClockFollower, ClockSender } from '../engine/midiClock';
 
 interface LiveOptions {
   engineReady: boolean;
@@ -203,6 +204,80 @@ export function useLive(ctx: AppCtx, project: Project, opts: LiveOptions) {
     if (soundLoaded) midiRef.current?.use(sound.midiInput || null, sound.midiOff ?? false);
   }, [soundLoaded, sound.midiInput, sound.midiOff]);
 
+  // --- MIDI clock: following another program's clock ---
+  /** The followed clock's tempo, shown in the top bar; null when not following or no clock comes in. */
+  const [clockBpm, setClockBpm] = useState<number | null>(null);
+  useEffect(() => {
+    const midi = midiRef.current;
+    if (!midi || !soundLoaded || inPlugin) return;
+    const name = sound.clockIn || null;
+    const follower = new ClockFollower();
+    let pulses = 0;
+    let quiet = 0;
+    /** Where the clock started (Continue starts mid-song); our playback always starts at its bar 0. */
+    let startBar = 0;
+    midi.onClock = (data, time) => {
+      const engine = engineRef.current;
+      if (!engine) return;
+      for (const ev of follower.message(data, time)) {
+        if (ev.type === 'tempo') {
+          engine.setClockTempo(ev.bpm);
+          setClockBpm(ev.bpm);
+        } else if (ev.type === 'start') {
+          pulses = 0;
+          startBar = ev.bar;
+          void (async () => {
+            if (engine.isPlaying) await engine.stop();
+            if (follower.bpm) engine.setClockTempo(follower.bpm);
+            await engine.play();
+            setPlaying(engine.isPlaying);
+          })();
+        } else if (ev.type === 'stop') {
+          void engine.stop().then(() => setPlaying(false));
+        } else if (ev.type === 'pulse' && follower.bpm && engine.isPlaying && ++pulses % 6 === 0) {
+          // Every 16th note: nudge the speed so our bar lines meet the clock's.
+          const ours = engine.barAt(ev.time);
+          if (ours !== null) engine.setClockTempo(follower.bpm, catchUpRate(ev.bar - startBar, ours, follower.bpm / 240));
+        }
+      }
+      quiet = performance.now();
+    };
+    midi.followClock(name);
+    // A clock that goes quiet (the other program closed) hands the tempo back to the project.
+    const id = window.setInterval(() => {
+      if (follower.bpm && performance.now() - quiet > 2000) {
+        follower.reset();
+        engineRef.current?.setClockTempo(null);
+        setClockBpm(null);
+      }
+    }, 500);
+    return () => {
+      window.clearInterval(id);
+      midi.onClock = undefined;
+      midi.followClock(null);
+      engineRef.current?.setClockTempo(null);
+      setClockBpm(null);
+    };
+  }, [soundLoaded, sound.clockIn, midiState.status]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // --- MIDI clock: sending ours ---
+  useEffect(() => {
+    const midi = midiRef.current;
+    const name = sound.clockOut;
+    if (!midi || !soundLoaded || inPlugin || !name || midiState.status !== 'ready') return;
+    const port = midi.output(name);
+    if (!port) return;
+    const sender = new ClockSender(
+      { get isPlaying() { return engineRef.current?.isPlaying ?? false; }, timeOfBar: (bar) => engineRef.current?.timeOfBar(bar) ?? null },
+      { send: (data, ts) => { try { port.send(data, ts); } catch { /* the port went away */ } } },
+    );
+    const id = window.setInterval(() => sender.tick(), 15);
+    return () => {
+      window.clearInterval(id);
+      sender.close();
+    };
+  }, [soundLoaded, sound.clockOut, midiState.status, (midiState.outputs ?? []).join('|')]); // eslint-disable-line react-hooks/exhaustive-deps
+
   return {
     sound,
     soundRef,
@@ -226,6 +301,7 @@ export function useLive(ctx: AppCtx, project: Project, opts: LiveOptions) {
     padNotesShown,
     midiState,
     lastNote,
+    clockBpm,
   };
 }
 

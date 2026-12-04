@@ -1,5 +1,6 @@
 // The computer's sound cards and MIDI inputs.
 import { parseNoteOn } from '../model/live';
+import { isClockMessage } from '../engine/midiClock';
 
 export interface OutputDevice {
   id: string;
@@ -25,8 +26,8 @@ export function findOutput(list: OutputDevice[], saved: { id: string; label: str
   return list.find((d) => d.id === saved.id) ?? list.find((d) => d.label === saved.label) ?? null;
 }
 
-/** Every connected input, and the ones the app has open and listens to. */
-export type MidiState = { status: 'off' | 'asking' | 'ready' | 'unavailable'; inputs: string[]; listening: string[] };
+/** Every connected input and output, and the inputs the app has open and listens to. */
+export type MidiState = { status: 'off' | 'asking' | 'ready' | 'unavailable'; inputs: string[]; listening: string[]; outputs?: string[] };
 
 /**
  * Listens to MIDI inputs and reports note-ons. One instance for the app.
@@ -41,8 +42,12 @@ export class Midi {
   private off = false;
   /** Nothing is opened until the saved choice has been given with use(). */
   private chosen = false;
-  state: MidiState = { status: 'off', inputs: [], listening: [] };
+  /** The input whose MIDI clock is followed, or null. It is opened even when notes are off. */
+  private clockIn: string | null = null;
+  state: MidiState = { status: 'off', inputs: [], listening: [], outputs: [] };
   onNote?: (note: number, velocity: number, input: string) => void;
+  /** Clock messages from the followed input, with their time (performance.now() ms). */
+  onClock?: (data: Uint8Array, time: number) => void;
   onState?: (s: MidiState) => void;
 
   async start() {
@@ -67,18 +72,47 @@ export class Midi {
     this.attach();
   }
 
+  /** Follow the MIDI clock from this input (by name), or none. */
+  followClock(name: string | null) {
+    if (name === this.clockIn) return;
+    this.clockIn = name;
+    this.attach();
+  }
+
+  /** A connected output by name, to send clock to. */
+  output(name: string): MIDIOutput | null {
+    let found: MIDIOutput | null = null;
+    this.access?.outputs.forEach((o) => {
+      if ((o.name ?? o.id) === name) found = o;
+    });
+    return found;
+  }
+
+  private notesFrom(name: string) {
+    return this.chosen && !this.off && (this.only === null || name === this.only);
+  }
+
   private attach() {
     if (!this.access) return;
     const inputs: string[] = [];
     const listening: string[] = [];
+    const outputs: string[] = [];
+    this.access.outputs?.forEach((o) => outputs.push(o.name ?? o.id));
     this.access.inputs.forEach((input) => {
       const name = input.name ?? input.id;
       inputs.push(name);
-      if (this.chosen && !this.off && (this.only === null || name === this.only)) {
+      const clock = this.chosen && name === this.clockIn;
+      if (this.notesFrom(name) || clock) {
         listening.push(name);
         if (!input.onmidimessage)
           input.onmidimessage = (e) => {
-            const hit = e.data && parseNoteOn(e.data);
+            if (!e.data) return;
+            if (isClockMessage(e.data)) {
+              if (name === this.clockIn) this.onClock?.(e.data, e.timeStamp || performance.now());
+              return;
+            }
+            if (!this.notesFrom(name)) return;
+            const hit = parseNoteOn(e.data);
             if (hit) this.onNote?.(hit.note, hit.velocity, name);
           };
       } else if (input.onmidimessage || input.connection === 'open') {
@@ -86,7 +120,7 @@ export class Midi {
         void input.close?.().catch(() => {});
       }
     });
-    this.set({ status: 'ready', inputs, listening });
+    this.set({ status: 'ready', inputs, listening, outputs });
   }
 
   private set(s: MidiState) {

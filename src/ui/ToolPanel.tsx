@@ -1,6 +1,7 @@
 // The tabbed tool panel under the grid: Beat library, Beat intelligence, Whole track,
-// Generate, Pads and Mixer.
-import { addVariation, currentPattern, setLane, setMasterFx, setTrackSound } from '../model/ops';
+// Generate, Pads, Mixer and Code.
+import { useMemo } from 'react';
+import { addVariation, currentPattern, setCode, setLane, setLanes, setMasterFx, setTrackSound } from '../model/ops';
 import { applySteps, randomiseLane } from '../model/generate';
 import { addClassicPatterns, addFillPattern, classicById, classicVariant, completeBeat, fillPattern, generateBeat, humanise, loadClassic, resolveFillType, styleById, FILL_TYPES } from '../model/rhythm';
 import { buildTrack, resolveForm, retakeSection, sectionName } from '../model/arrange';
@@ -13,6 +14,9 @@ import { TrackBuilder } from './TrackBuilder';
 import { Generate } from './Generate';
 import { Pads } from './Pads';
 import { Mixer } from './Mixer';
+import { CodeTool } from './CodeTool';
+import { inPlugin } from '../plugin/bridge';
+import type { StrudelPattern } from '../engine/strudel/strudel';
 import type { AppCtx } from './appContext';
 import type { Live } from './useLive';
 
@@ -23,6 +27,7 @@ export const TOOLS: { id: ToolTab; label: string; title: string }[] = [
   { id: 'generate', label: 'Generate', title: 'Euclidean rhythms, randomise and variations' },
   { id: 'pads', label: 'Pads', title: 'Drum pads to play and record live, with the mouse, the keyboard or a MIDI controller' },
   { id: 'mixer', label: 'Mixer', title: 'Every track side by side: level, pan, reverb and delay, mute and solo' },
+  { id: 'code', label: 'Code', title: 'Your beat as Strudel code: edit it, play it, copy it back to the grid' },
 ];
 
 interface ToolPanelProps {
@@ -46,15 +51,21 @@ interface ToolPanelProps {
   onSelect: (id: string) => void;
   mixerMeterRef: (i: number) => (el: HTMLDivElement | null) => void;
   onSettings: () => void;
+  /** Plays the Code tab's pattern. */
+  playCode: (p: StrudelPattern) => Promise<void>;
+  stop: () => Promise<void>;
 }
+
+const playingCodeOf = (engineRef: AppCtx['engineRef']) => () => engineRef.current?.playingCode ?? false;
 
 export function ToolPanel(props: ToolPanelProps) {
   const { ctx, project, pattern, track, trackIndex, lane, tool, open, playing, songMode, songIndex, setSongMode, live } = props;
   const { edit, dispatch, notify, projectRef, engineRef } = ctx;
+  const playingCode = useMemo(() => playingCodeOf(engineRef), [engineRef]);
   return (
     <div className={`tools ${open ? 'open' : ''} ${open && tool === 'mixer' ? 'mixing' : ''}`}>
       <div className="tools-tabs" role="tablist" aria-label="Tools">
-        {TOOLS.map((t) => (
+        {TOOLS.filter((t) => !(inPlugin && t.id === 'code')).map((t) => (
           <button
             key={t.id}
             role="tab"
@@ -213,6 +224,23 @@ export function ToolPanel(props: ToolPanelProps) {
             onSettings={props.onSettings}
           />
         </div>
+        {!inPlugin && (
+          <div className="tool-page" hidden={tool !== 'code'}>
+            <CodeTool
+              project={project}
+              pattern={pattern}
+              playing={playing}
+              playingCode={playingCode}
+              onCode={(code) => edit((p) => setCode(p, code), 'code')}
+              onPlay={props.playCode}
+              onStop={props.stop}
+              onToGrid={(lanes, message) => {
+                edit((p) => setLanes(p, lanes));
+                notify(message);
+              }}
+            />
+          </div>
+        )}
         <div className="tool-page" hidden={tool !== 'mixer'}>
           <Mixer
             tracks={project.tracks}

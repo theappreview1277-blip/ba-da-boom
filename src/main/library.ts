@@ -47,6 +47,8 @@ export function cleanSettings(raw: any): Settings {
     midiMap: oneOf(raw?.sound?.midiMap, MIDI_MAPS),
     padKeys: flag(raw?.sound?.padKeys),
     quantise: flag(raw?.sound?.quantise),
+    clockIn: text(raw?.sound?.clockIn) || undefined,
+    clockOut: text(raw?.sound?.clockOut) || undefined,
   };
   if (raw?.welcomed === true) s.welcomed = true;
   const templates = cleanUserTemplates(raw?.templates);

@@ -1,6 +1,6 @@
 import { emptyLane, emptyStep, newId } from './defaults';
 import { varyLane, type VariationOptions } from './generate';
-import { MAX_SONG_BARS, MAX_STEPS, STEPS_PER_BAR, masterFxOf, type Lane, type MasterFx, type Pattern, type Project, type Step, type TrackSound } from './types';
+import { MAX_CODE, MAX_SONG_BARS, MAX_STEPS, STEPS_PER_BAR, masterFxOf, type Lane, type MasterFx, type Pattern, type Project, type Step, type TrackSound } from './types';
 
 // Pure project edits. Each returns a new Project and never mutates its input,
 // which is what makes undo/redo a simple stack of snapshots.
@@ -75,6 +75,17 @@ export function setTrackSound(p: Project, trackId: string, patch: Partial<TrackS
 /** Changes the master bus settings (pump, EQ, compressor). */
 export function setMasterFx(p: Project, patch: Partial<MasterFx>): Project {
   return { ...p, master: { ...masterFxOf(p), ...patch } };
+}
+
+/** The Code tab's text; empty text removes it. */
+export function setCode(p: Project, code: string): Project {
+  const { code: _old, ...rest } = p;
+  return code.trim() ? { ...rest, code: code.slice(0, MAX_CODE) } : rest;
+}
+
+/** Replace the current pattern's lanes (Copy to grid). */
+export function setLanes(p: Project, lanes: Record<string, Lane>): Project {
+  return { ...p, patterns: p.patterns.map((pt) => (pt.id === p.currentPatternId ? { ...pt, lanes: { ...pt.lanes, ...lanes } } : pt)) };
 }
 
 export function setTrack(p: Project, trackId: string, patch: Partial<{ name: string; mute: boolean; solo: boolean }>): Project {

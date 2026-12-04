@@ -11,6 +11,10 @@ interface Props {
   activeOutput: OutputDevice | null;
   midi: MidiState;
   lastNote: { note: number; input: string; track: string | null } | null;
+  /** The followed MIDI clock's tempo, or null. */
+  clockBpm?: number | null;
+  /** The plugin follows its DAW, so it has no MIDI clock settings. */
+  inPlugin?: boolean;
   onChange: (patch: Partial<Sound>) => void;
   onOutput: (device: OutputDevice | null) => void;
   onTest: () => void;
@@ -19,7 +23,8 @@ interface Props {
 /** The MIDI input menu's value for "off"; no device is called this. */
 const OFF = '\u0000off';
 
-export function SoundSettings({ sound, outputs, activeOutput, midi, lastNote, onChange, onOutput, onTest }: Props) {
+export function SoundSettings({ sound, outputs, activeOutput, midi, lastNote, clockBpm, inPlugin, onChange, onOutput, onTest }: Props) {
+  const outs = midi.outputs ?? [];
   const savedMissing = sound.output && !activeOutput;
   return (
     <div className="settings">
@@ -97,6 +102,45 @@ export function SoundSettings({ sound, outputs, activeOutput, midi, lastNote, on
           </>
         )}
       </section>
+
+      {!inPlugin && midi.status !== 'unavailable' && (
+        <section>
+          <h3>MIDI clock (sync with a DAW or drum machine)</h3>
+          <div className="settings-row">
+            <label title="Play, stop and keep tempo with the MIDI clock coming into this input">
+              Follow clock from{' '}
+              <select aria-label="Follow MIDI clock from" value={sound.clockIn ?? ''} onChange={(e) => onChange({ clockIn: e.target.value || undefined })}>
+                <option value="">Off (use the BPM here)</option>
+                {[...new Set([...midi.inputs, ...(sound.clockIn ? [sound.clockIn] : [])])].map((n) => (
+                  <option key={n} value={n}>
+                    {n}
+                    {midi.inputs.includes(n) ? '' : ' (not connected)'}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label title="Send Start, Stop and 24 clock pulses a beat to this output while playing">
+              Send clock to{' '}
+              <select aria-label="Send MIDI clock to" value={sound.clockOut ?? ''} onChange={(e) => onChange({ clockOut: e.target.value || undefined })}>
+                <option value="">Off</option>
+                {[...new Set([...outs, ...(sound.clockOut ? [sound.clockOut] : [])])].map((n) => (
+                  <option key={n} value={n}>
+                    {n}
+                    {outs.includes(n) ? '' : ' (not connected)'}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
+          <p className="hint clock-state" aria-live="polite">
+            {sound.clockIn
+              ? clockBpm
+                ? `Following the clock from ${sound.clockIn} at ${clockBpm.toFixed(1)} BPM. Start and Stop there play and stop here.`
+                : `Waiting for a clock from ${sound.clockIn}. Turn on "send MIDI clock" for that port in the other program.`
+              : 'To follow a DAW on this computer, send its clock through a virtual MIDI cable such as loopMIDI.'}
+          </p>
+        </section>
+      )}
 
       <p className="hint">Snapping recorded hits and playing pads from the keyboard are set on the Pads tab.</p>
     </div>
