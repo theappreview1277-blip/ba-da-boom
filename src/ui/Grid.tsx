@@ -326,7 +326,7 @@ const Cell = memo(function Cell({
   onPress: RowProps['onPress'];
   onEnter: RowProps['onEnter'];
 }) {
-  const label = `Step ${index + 1}${step.on ? `, on, velocity ${Math.round(step.velocity * 100)}%` : ', off'}${step.locked ? ', locked' : ''}`;
+  const label = `Step ${index + 1}${step.on ? `, on, velocity ${Math.round(step.velocity * 100)}%` : ', off'}${step.on && step.pitch ? `, pitch ${step.pitch > 0 ? '+' : ''}${step.pitch}` : ''}${step.on && step.filter < 1 ? `, filter ${Math.round(step.filter * 100)}%` : ''}${step.locked ? ', locked' : ''}`;
   const group = Math.floor(index / 4) % 2 === 1 ? 'alt' : '';
   return (
     <button

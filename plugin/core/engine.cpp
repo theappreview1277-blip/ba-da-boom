@@ -218,6 +218,9 @@ void Engine::trigger(const PlayModel& m, const SampleSet& set, const Hit& h, dou
     if (h.track < 0 || h.track >= static_cast<int>(m.tracks.size())) return;
     const Controls& c = m.tracks[h.track].controls;
     const double hapDuration = h.length / cps;
+    // The step's own pitch and low-pass (no copy of c: it holds strings).
+    const StepTone tone = stepTone(c, h);
+    const double speed = tone.speed, cutoff = tone.cutoff;
     int wave = -1;
     const SampleData* sample = nullptr;
     int source = Voice::Sample;
@@ -238,8 +241,8 @@ void Engine::trigger(const PlayModel& m, const SampleSet& set, const Hit& h, dou
         if (c.s == "sbd") source = Voice::Kick;
         if (source == Voice::Sample) return;  // not a sound superdough knows
     } else {
-        if (c.speed == 0) return;
-        sample = set.find(c.s, c.speed < 0);
+        if (speed == 0) return;
+        sample = set.find(c.s, speed < 0);
         if (!sample || sample->frames() == 0) return;
     }
 
@@ -253,7 +256,7 @@ void Engine::trigger(const PlayModel& m, const SampleSet& set, const Hit& h, dou
     v->start = t;
     v->source = source;
     // helpers.mjs getFrequencyFromValue: the note, or C2 (29 for the synth kick).
-    const double note = c.note != 0 ? c.note : source == Voice::Kick ? 29 : 36;
+    const double note = tone.note != 0 ? tone.note : source == Voice::Kick ? 29 : 36;
     const double frequency = 440 * std::pow(2.0, (note - 69) / 12);
     if (source == Voice::Kick) {
         // synth.mjs 'sbd': no ADSR; the triangle's own decay, a noise click and a 10 ms fade at the end.
@@ -326,7 +329,7 @@ void Engine::trigger(const PlayModel& m, const SampleSet& set, const Hit& h, dou
         }
     } else {
         v->sample = sample;
-        v->rate = std::abs(c.speed);
+        v->rate = std::abs(speed);
         const double bufferDuration = sample->frames() / sr_;
         v->readOffset = c.begin * bufferDuration * sr_;
         const double playbackDuration = bufferDuration / v->rate;
@@ -354,19 +357,19 @@ void Engine::trigger(const PlayModel& m, const SampleSet& set, const Hit& h, dou
     v->pan = 2 * c.pan - 1;
     const int stages = c.ftype == "24db" ? 2 : 1;
     const double end = t + hapDuration;
-    if (c.cutoff >= 0) {
+    if (cutoff >= 0) {
         v->lpCount = stages;
         v->lpQ = c.resonance >= 0 ? c.resonance : 1;
-        v->lpFreq.reset(c.cutoff);
+        v->lpFreq.reset(cutoff);
         if (c.hasLpEnv) {
             const Adsr fd{0.005, 0.14, 0, 0.1};
             const Adsr fe = adsrValues(c.lpattack, true, c.lpdecay, true, c.lpsustain, true, 0, false, &fd);
             const double env = c.lpenv, envAbs = std::abs(env);
-            double lo = std::clamp(c.cutoff, 0.0, 20000.0), hi = std::clamp(std::pow(2.0, envAbs) * c.cutoff, 0.0, 20000.0);
+            double lo = std::clamp(cutoff, 0.0, 20000.0), hi = std::clamp(std::pow(2.0, envAbs) * cutoff, 0.0, 20000.0);
             if (env < 0) std::swap(lo, hi);
             paramAdsr(v->lpFreq, fe, lo, hi, t, end, true);
         }
-        for (int i = 0; i < stages; i++) v->lp[i].set(Biquad::Lowpass, c.cutoff, v->lpQ, sr_);
+        for (int i = 0; i < stages; i++) v->lp[i].set(Biquad::Lowpass, cutoff, v->lpQ, sr_);
     }
     if (c.hcutoff >= 0) {
         v->hpCount = stages;

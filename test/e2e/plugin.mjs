@@ -110,6 +110,10 @@ const CASES = [
   ['delay', { project: { delayTime: 0.3, delayFeedback: 0.6 }, 0: { delaySend: 0.5 }, 1: { delaySend: 0.3, pan: -0.7 }, 3: { delaySend: 1 } }],
   ['reverb', { 0: { reverbSend: 0.5 }, 2: { reverbSend: 0.3, pan: 0.6 }, 4: { reverbSend: 1 } }],
   ['delay and reverb with synths', { project: { delayTime: 0.21, delayFeedback: 0.8 }, 0: { source: 'synth', wave: 'sawtooth', note: 48, delaySend: 0.6, reverbSend: 0.4 }, 1: { reverbSend: 0.2, delaySend: 0.2, lowpass: 1200 } }],
+  // Per-step pitch and filter (step D): values cycle over each track's steps. Cutoffs stay above
+  // ~100 Hz: below that the app's own exports differ from run to run by more than the limit.
+  ['per-step pitch and filter', { steps: [{ track: 0, pitch: [0, 7, -5, 12, -24] }, { track: 1, filter: [1, 0.3, 0.55, 0.8] }, { track: 2, pitch: [3, -2], filter: [0.6, 1, 0.35] }, { track: 3, pitch: [0, 24, -12], filter: [0.45, 0.9] }], 2: { lowpass: 3000, resonance: 6 }, 3: { source: 'synth', wave: 'sawtooth', note: 48, release: 0.1 } }],
+  ['per-step filter with the filter envelope', { steps: [{ track: 0, filter: [0.3, 0.7, 1] }, { track: 1, filter: [0.5], pitch: [5, -7] }], 0: { lowpass: 2000, filterEnv: 3, filterDecay: 0.2 }, 1: { source: 'synth', wave: 'square', note: 50, filterType: '24db' } }],
   ['effects together', { 0: { lowpass: 2000, vowel: 'u', crush: 8, shape: 0.4, tremoloRate: 4, tremoloDepth: 0.5, phaserRate: 1 }, 1: { highpass: 400, drive: 1, coarse: 2, pan: -0.5 } }],
 ];
 
@@ -234,6 +238,19 @@ export async function run(t, { limitDb = Number(process.env.BDB_PARITY_DB ?? -50
         }
         return addModule.call(this, url, options);
       };
+      // A case: track sound settings by track index, project settings, and per-step values cycled over a track's steps.
+      window.__applyPatch = (p, patch) => {
+        const pat = p.patterns.find((x) => x.id === p.currentPatternId);
+        for (const [i, s] of Object.entries(patch)) {
+          if (i === 'project') Object.assign(p, s);
+          else if (i === 'steps')
+            for (const { track, ...cycles } of s)
+              pat.lanes[p.tracks[track].id].steps.forEach((st, j) => {
+                for (const [k, vs] of Object.entries(cycles)) st[k] = vs[j % vs.length];
+              });
+          else p.tracks[i].sound = { ...p.tracks[i].sound, ...s };
+        }
+      };
       window.__parityFactory = structuredClone(p);
       window.__b64 = (f) => {
         const u = new Uint8Array(f.buffer, f.byteOffset, f.byteLength);
@@ -271,10 +288,7 @@ export async function run(t, { limitDb = Number(process.env.BDB_PARITY_DB ?? -50
         async ([patch, bars]) => {
           const { renderPattern, playModel } = window.__bdb;
           const p = structuredClone(window.__parityBase);
-          for (const [i, s] of Object.entries(patch)) {
-            if (i === 'project') Object.assign(p, s);
-            else p.tracks[i].sound = { ...p.tracks[i].sound, ...s };
-          }
+          window.__applyPatch(p, patch);
           window.__noiseMade = [];
           window.__reverbMade = [];
           const r = await renderPattern(p, { patternId: p.currentPatternId, bars, missingSamples: new Set() });
@@ -309,10 +323,7 @@ export async function run(t, { limitDb = Number(process.env.BDB_PARITY_DB ?? -50
       const ch = await win.evaluate(async (patch) => {
         const { renderPattern } = window.__bdb;
         const p = structuredClone(window.__parityBase);
-        for (const [i, s] of Object.entries(patch)) {
-          if (i === 'project') Object.assign(p, s);
-          else p.tracks[i].sound = { ...p.tracks[i].sound, ...s };
-        }
+        window.__applyPatch(p, patch);
         const r = await renderPattern(p, { patternId: p.currentPatternId, bars: 2, missingSamples: new Set() });
         return [0, 1].map((c) => window.__b64(r.buffer.getChannelData(c)));
       }, patch);

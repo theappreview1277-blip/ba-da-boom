@@ -5,6 +5,7 @@ import { readTrackPlan } from './arrange';
 import {
   MAX_SONG_BARS,
   MAX_STEPS,
+  STEP_PITCH_RANGE,
   PROJECT_FORMAT,
   PROJECT_FORMAT_VERSION,
   type Lane,
@@ -43,6 +44,8 @@ function readStep(v: unknown): Step {
     micro: clamp(s.micro, -0.5, 0.5, d.micro),
     ratchet: Math.round(clamp(s.ratchet, 1, 8, d.ratchet)),
     locked: bool(s.locked, d.locked),
+    pitch: Math.round(clamp(s.pitch, -STEP_PITCH_RANGE, STEP_PITCH_RANGE, d.pitch)),
+    filter: clamp(s.filter, 0, 1, d.filter),
   };
 }
 
@@ -131,6 +134,7 @@ export function parseProject(text: string): Project {
   // 2 -> 3: projects gained `song` and `songLoop` (empty song, loop on).
   // 3 -> 4: track sounds gained synth source, reverse, envelope decay/sustain, more
   //         filters and effects; readSound gives each its "off" default.
+  // 4 -> 5: steps gained `pitch` (0) and `filter` (1, open), which readStep defaults.
 
   const tracks: Track[] = (Array.isArray(p.tracks) ? p.tracks : []).map((t, i) => {
     const o = obj(t);
@@ -190,7 +194,7 @@ export function parseProject(text: string): Project {
   };
 }
 
-const isDefaultStep = (s: Step) => !s.on && s.velocity === 0.8 && s.probability === 1 && s.micro === 0 && s.ratchet === 1 && !s.locked;
+const isDefaultStep = (s: Step) => !s.on && s.velocity === 0.8 && s.probability === 1 && s.micro === 0 && s.ratchet === 1 && !s.locked && s.pitch === 0 && s.filter === 1;
 
 /** Lanes are stored up to their last non-default step; parseProject fills the rest with defaults. */
 export function serializeProject(project: Project): string {

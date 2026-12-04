@@ -1,5 +1,6 @@
 import type { Step, Track, TrackSound } from '../model/types';
-import { FILTER_TYPES, RELEASE_FULL, SYNTH_WAVES, VOWELS } from '../model/types';
+import { FILTER_TYPES, RELEASE_FULL, STEP_PITCH_RANGE, SYNTH_WAVES, VOWELS } from '../model/types';
+import { laneLabel } from './StepLane';
 import { Knob, Slider, hz, logFreq, pct, sec } from './controls';
 import { defaultSound } from '../model/defaults';
 
@@ -41,6 +42,8 @@ export function Inspector({ track, trackIndex, step, stepIndex, laneLength, samp
           <input type="checkbox" checked={step.locked} onChange={(e) => onStep({ locked: e.target.checked })} /> Locked
         </label>
         <Slider label="Ratchet" value={step.ratchet} min={1} max={8} step={1} format={(v) => `${v}×`} title="Play the step this many times, evenly spread" onChange={(v, k) => onStep({ ratchet: v }, k)} />
+        <Slider label="Step pitch" value={step.pitch} min={-STEP_PITCH_RANGE} max={STEP_PITCH_RANGE} step={1} format={(v) => laneLabel('pitch', v)} title="Tune this step up or down in semitones, on top of the track's pitch (Pitch lane under the grid)" onChange={(v, k) => onStep({ pitch: v }, k)} />
+        <Slider label="Step filter" value={step.filter} min={0} max={1} step={0.01} format={(v) => laneLabel('filter', v)} title="Close this step's low-pass filter to make it darker; all the way up leaves the sound open (Filter lane under the grid)" onChange={(v, k) => onStep({ filter: v }, k)} />
       </section>
 
       <section className="panel-section" aria-label="Track sound">

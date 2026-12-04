@@ -1,16 +1,16 @@
 # Ba-da-boom User Manual
 
-For version 0.1.4. An editable copy of this manual is kept as a Claude doc; this file is the copy that ships with the source.
+For version 0.1.5. An editable copy of this manual is kept as a Claude doc; this file is the copy that ships with the source.
 
 **Contents:** [1. Welcome](#1-welcome) · [2. Getting started](#2-getting-started) · [3. Making beats](#3-making-beats) · [4. Sounds](#4-sounds) · [5. Beat tools](#5-beat-tools) · [6. Playing live](#6-playing-live) · [7. Saving, exporting, sharing and updates](#7-saving-exporting-sharing-and-updates) · [8. The VST3 and CLAP plugin](#8-the-vst3-and-clap-plugin) · [9. How-tos](#9-how-tos) · [10. Keyboard shortcuts and troubleshooting](#10-keyboard-shortcuts-and-troubleshooting) · [11. Glossary](#11-glossary) · [12. Index](#12-index)
 
 ## 1. Welcome
 
-Ba-da-boom is a drum machine for Windows: pick a beat, press Space to play it, then make it yours. This manual covers version 0.1.4.
+Ba-da-boom is a drum machine for Windows: pick a beat, press Space to play it, then make it yours. This manual covers version 0.1.5.
 
 What it can do:
 
-- Play and edit beats on a step grid with 16 tracks and up to 64 steps per track.
+- Play and edit beats on a step grid with 16 tracks and up to 64 steps per track, and tune or filter any single step.
 - Load nearly 100 named classic beats (Amen, Funky Drummer and more), each with several variants.
 - Write beats for you in 16 kinds of music, finish a beat you started, add fills and make it feel human.
 - Build the drums for a whole track, with intro, verses, choruses, builds, breaks, fills and an outro.
@@ -26,7 +26,7 @@ Tip: rest the mouse on almost any button or slider in the app and a short note p
 
 ### Installing
 
-Download `Ba-da-boom-Setup-0.1.4-x64-unsigned.exe` from the [releases page](https://github.com/theappreview1277-blip/ba-da-boom/releases/latest) and double-click it. It installs for your Windows user only and needs no administrator rights. The app goes in `%LOCALAPPDATA%\Programs\Ba-da-boom`, and the VST3 and CLAP plugins go where your music software looks for them. Start Ba-da-boom from the Start menu. The installer also lets Windows open .badaboom projects, .bdbeat beat files and badaboom:// beat links in the app.
+Download `Ba-da-boom-Setup-0.1.5-x64-unsigned.exe` from the [releases page](https://github.com/theappreview1277-blip/ba-da-boom/releases/latest) and double-click it. It installs for your Windows user only and needs no administrator rights. The app goes in `%LOCALAPPDATA%\Programs\Ba-da-boom`, and the VST3 and CLAP plugins go where your music software looks for them. Start Ba-da-boom from the Start menu. The installer also lets Windows open .badaboom projects, .bdbeat beat files and badaboom:// beat links in the app.
 
 The installer is not code-signed yet, so Windows may show "Windows protected your PC". Click **More info**, then **Run anyway**. This only happens the first time.
 
@@ -62,7 +62,7 @@ You can bring the Welcome screen back any time from **About → Welcome screen**
 | Pattern bar | Above the grid | Your patterns, each with a small picture of its beat. Copy, Paste, Duplicate, Rename, Clear and Remove sit here |
 | Song bar | Next to the patterns | The order the patterns play in when Song mode is on |
 | Grid | Middle | One row per track (drum sound), one square per step. Lit squares play |
-| Step lane | Under the grid | Draw each step's Loudness, Chance or Timing |
+| Step lane | Under the grid | Draw each step's Loudness, Chance, Timing, Pitch or Filter |
 | Tools | Under the step lane | Tabs: Beat library, Beat intelligence, Whole track, Generate, Pads, Mixer. **Hide** folds them away |
 | Sounds (sample list) | Left side | Kits and sound files to put on tracks. **Hide** folds it to a narrow Sounds strip |
 | Sound panel | Right side | Shapes the selected track's sound: pitch, envelope, filter, effects |
@@ -92,8 +92,14 @@ The step lane under the grid draws one value per step. Pick what it shows:
 - **Loudness**: how hard each step hits (velocity).
 - **Chance**: how likely each step is to play. The dice are seeded, so the same project always plays the same way.
 - **Timing**: push a step a little early (down) or late (up).
+- **Pitch**: tune a step up (above the middle line) or down (below it), in whole semitones, up to two octaves each way. It adds to the track's own **Pitch**, so a tom can play a little tune, or one snare in a bar can sit higher.
+- **Filter**: make a step darker. Lower bars close the step's low-pass filter more; a full-height bar leaves the sound as it is. A step's filter never opens a track that is already filtered.
 
-In the sound panel's **Step** area, **Ratchet** plays the selected step several times in quick succession, and **Locked (or L)** protects the step from the generators.
+Only steps that are on have a bar. Drag across the lane to draw many steps at once; one drag is one undo. Rest the mouse on a bar to see its value, such as "+5 semitones" or "low-pass 890 Hz". The lane you used last is shown again next time.
+
+In the sound panel's **Step** area, **Ratchet** plays the selected step several times in quick succession, **Step pitch** and **Step filter** set the same values as the lanes for the selected step, and **Locked (or L)** protects the step from the generators.
+
+Pitch and filter play the same in the app, in WAV and stem exports, and in the plugin. A MIDI export has the drum notes only, so it leaves them out.
 
 ### Patterns
 
@@ -239,7 +245,7 @@ Click **Export WAV** in the top bar (or press **Ctrl+E**) and choose a format:
 | --- | --- |
 | WAV mix | One stereo audio file of the whole beat, 24-bit, 44.1 kHz |
 | Stems (one WAV per track) | One file per audible track, all the same length so they line up in a DAW. Mute and solo are respected |
-| MIDI | A MIDI file with the drum notes on channel 10, using General MIDI drum notes |
+| MIDI | A MIDI file with the drum notes on channel 10, using General MIDI drum notes (without step pitch and filter) |
 
 If the project has a song, choose whether to export the current **Pattern** (and how many bars) or the whole **Song**, played once. Effect tails such as reverb ring out at the end. The metronome is never included. The same project always exports exactly the same sound.
 
@@ -413,6 +419,13 @@ When the update note appears in the corner, click **Download**, then **Restart n
 
 Click the badaboom:// link, or double-click the .bdbeat file. For a code, click **Share**, paste it into **Open a beat someone sent you**, then click **Open beat**.
 
+### 9.23 Tune or darken single steps
+
+1. Click a track's name, on the left of its row, to select it. Its lit steps show as bars in the step lane under the grid.
+2. Click **Pitch** above the lane, then drag up or down over the steps: above the middle line is higher, below is lower. Try a tom on four steps going up for a little melody.
+3. Click **Filter** above the lane, then drag some steps lower to make them darker, such as every other hi-hat.
+4. To put a step back, drag its Pitch bar to the middle line or its Filter bar to the top, or press **Ctrl+Z**.
+
 ## 10. Keyboard shortcuts and troubleshooting
 
 ### Keyboard shortcuts
@@ -466,6 +479,7 @@ While **Keys play pads** is on, the pad letters play drums instead of their shor
 | The plugin is not in my DAW | Check the plugin files are in `%LOCALAPPDATA%\Programs\Common\VST3` and `\CLAP`, and that those folders are in the DAW's plugin paths, then rescan. Close the DAW before reinstalling the app |
 | A shared beat plays different sounds | Sounds the sender imported can't travel in a code, so those tracks play the factory sound. Ask them to send the saved project folder instead |
 | A badaboom:// link doesn't open the app | Install Ba-da-boom 0.1.4 or later, which registers the link with Windows |
+| A project or beat says it is from a newer version | It was made with a newer Ba-da-boom, for example one that uses step pitch or filter (0.1.5). Update the app, then open it again |
 | Something else went wrong | Open **About → Show error log** and send the log to the developer |
 
 ## 11. Glossary
@@ -524,9 +538,12 @@ While **Keys play pads** is on, the pad letters play drums instead of their shor
 | Sample | A recorded sound file, such as a single snare hit |
 | Section | One part of a whole track: intro, verse, chorus, build, break or outro |
 | Seed | A number that makes the generators repeatable: same seed, same result |
+| Semitone | The smallest step between notes; 12 semitones make an octave |
 | Song | Patterns placed in order to play through, like an arrangement |
 | Stem | An audio file of just one track, for mixing in a DAW |
 | Step | One square of the grid; a sixteenth of a bar |
+| Step filter | A low-pass filter on one step only, to make that hit darker (the Filter lane) |
+| Step pitch | Tuning one step up or down in semitones, on top of the track's pitch (the Pitch lane) |
 | Strudel | The open-source pattern engine Ba-da-boom uses for timing and sounds |
 | Sustain | The level a sound holds after its decay |
 | Swing | Delaying every other step slightly for a bouncy, shuffled feel. 50% is straight |
@@ -591,6 +608,7 @@ Topics from A to Z. Click a number to jump to that section; numbers such as 9.1 
 - Favourites: [4](#4-sounds)
 - Fills: [5](#5-beat-tools), [9.5](#95-add-a-drum-fill)
 - Filters: [4](#4-sounds)
+- Filter, per step: [3](#3-making-beats), [9.23](#923-tune-or-darken-single-steps)
 - Follow (page turning): [3](#3-making-beats)
 - Forms (song shapes): [3](#3-making-beats)
 
@@ -648,6 +666,7 @@ Topics from A to Z. Click a number to jump to that section; numbers such as 9.1 
 - Pattern pictures: [2](#2-getting-started), [3](#3-making-beats)
 - Patterns: [3](#3-making-beats)
 - Performance view: [6](#6-playing-live)
+- Pitch, per step: [3](#3-making-beats), [9.23](#923-tune-or-darken-single-steps)
 - Plugin (VST3 and CLAP): [8](#8-the-vst3-and-clap-plugin), [9.13](#913-use-ba-da-boom-in-your-daw)
 - Pocket Operations beats: [5](#5-beat-tools)
 
@@ -666,6 +685,7 @@ Topics from A to Z. Click a number to jump to that section; numbers such as 9.1 
 - Saving: [7](#7-saving-exporting-sharing-and-updates)
 - Sections: [3](#3-making-beats), [9.4](#94-build-a-whole-track-with-intro-breaks-and-outro)
 - Seed: [3](#3-making-beats), [5](#5-beat-tools)
+- Semitones: [3](#3-making-beats), [11](#11-glossary)
 - Settings: [6](#6-playing-live), [9.1](#91-switch-between-dark-and-light-mode), [9.15](#915-choose-which-speakers-or-headphones-to-use)
 - SmartScreen warning: [2](#2-getting-started), [10](#10-keyboard-shortcuts-and-troubleshooting)
 - Sharing beats: [7](#7-saving-exporting-sharing-and-updates), [9.21](#921-share-a-beat-with-someone), [9.22](#922-open-a-beat-someone-sent-you)
@@ -674,7 +694,7 @@ Topics from A to Z. Click a number to jump to that section; numbers such as 9.1 
 - Sound panel: [4](#4-sounds)
 - Sounds like: [5](#5-beat-tools)
 - Stems: [7](#7-saving-exporting-sharing-and-updates), [9.12](#912-export-each-drum-separately-for-a-daw)
-- Step lane: [3](#3-making-beats)
+- Step lane: [3](#3-making-beats), [9.23](#923-tune-or-darken-single-steps)
 - Strudel drum machines: [4](#4-sounds), [9.6](#96-change-the-drum-kit)
 - Swing: [9.9](#99-change-the-speed-and-swing)
 - Synths: [4](#4-sounds)

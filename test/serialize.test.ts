@@ -53,3 +53,26 @@ describe('format 1 files', () => {
     expect(back.patterns[0].lanes.t2.steps[5]).toMatchObject({ on: true, locked: true });
   });
 });
+
+describe('format 5: per-step pitch and filter', () => {
+  it('round trip, defaults for older files, and clamping', () => {
+    const fresh = newProject();
+    const p = setStep(fresh, fresh.patterns[0].id, 't4', 3, { on: true, pitch: -7, filter: 0.35 });
+    const back = parseProject(serializeProject(p));
+    expect(back.patterns[0].lanes.t4.steps[3]).toMatchObject({ on: true, pitch: -7, filter: 0.35 });
+    expect(back.version).toBe(5);
+
+    const v4 = JSON.parse(serializeProject(p));
+    v4.version = 4;
+    for (const pt of v4.patterns) for (const l of Object.values(pt.lanes) as any[]) for (const s of l.steps) delete s.pitch, delete s.filter;
+    const opened = parseProject(JSON.stringify(v4));
+    expect(opened.patterns.every((pt) => Object.values(pt.lanes).every((l) => l.steps.every((s) => s.pitch === 0 && s.filter === 1)))).toBe(true);
+
+    const bad = JSON.parse(serializeProject(p));
+    Object.assign(bad.patterns[0].lanes.t4.steps[3], { pitch: 99.4, filter: -3 });
+    Object.assign(bad.patterns[0].lanes.t4.steps[4] ?? (bad.patterns[0].lanes.t4.steps[4] = {}), { on: true, pitch: 'x', filter: 7 });
+    const c = parseProject(JSON.stringify(bad)).patterns[0].lanes.t4.steps;
+    expect(c[3]).toMatchObject({ pitch: 24, filter: 0 });
+    expect(c[4]).toMatchObject({ pitch: 0, filter: 1 });
+  });
+});

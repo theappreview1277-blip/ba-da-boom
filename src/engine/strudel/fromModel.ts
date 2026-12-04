@@ -8,7 +8,7 @@
 // and the Pattern methods ply, degradeBy, seed, compress, late, slow.
 
 import { pure, silence, stack, useRNG, type StrudelPattern } from './strudel';
-import { RELEASE_FULL, STEPS_PER_BAR, type Lane, type Pattern, type Project, type Step, type Track } from '../../model/types';
+import { RELEASE_FULL, STEPS_PER_BAR, stepCutoff, type Lane, type Pattern, type Project, type Step, type Track } from '../../model/types';
 
 // The 'precise' RNG hashes time and seed together, so different seeds give
 // uncorrelated results. The legacy RNG only offsets time by the seed.
@@ -107,8 +107,22 @@ export const hasSound = (track: Track) => track.sound.source === 'synth' || !!tr
 export const stepSeed = (projectSeed: number, trackIndex: number, step: number) =>
   (projectSeed * 7919 + trackIndex * 131 + step) % 2147483647;
 
+/** The track's controls with one step's own pitch and low-pass applied. */
+export function stepControls(controls: Record<string, unknown>, step: Step): Record<string, unknown> {
+  const v: Record<string, unknown> = { ...controls, velocity: step.velocity };
+  if (step.pitch) {
+    if (typeof v.note === 'number') v.note = v.note + step.pitch;
+    else if (typeof v.speed === 'number') v.speed = v.speed * Math.pow(2, step.pitch / 12);
+  }
+  if (step.filter < 1) {
+    const hz = stepCutoff(step.filter);
+    v.cutoff = typeof v.cutoff === 'number' ? Math.min(v.cutoff, hz) : hz;
+  }
+  return v;
+}
+
 function stepPattern(step: Step, index: number, lane: Lane, controls: Record<string, unknown>, seed: number, swing: number) {
-  let p: StrudelPattern = pure({ ...controls, velocity: step.velocity });
+  let p: StrudelPattern = pure(stepControls(controls, step));
   if (step.probability < 1) p = p.degradeBy(1 - step.probability).seed(seed);
   if (step.ratchet > 1) p = p.ply(step.ratchet);
   const L = lane.length;
