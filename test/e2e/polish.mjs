@@ -97,7 +97,9 @@ export async function run(t) {
     const inspectorLabels = await win.$$eval('.inspector label', (ls) => ls.map((l) => l.textContent.trim()));
     const doubled = ['Volume', 'Pan', 'Velocity', 'Probability', 'Microtiming', 'Delay send', 'Reverb send', 'On'].filter((l) => inspectorLabels.includes(l));
     t.check('the sound panel leaves level, pan, sends and step loudness/chance/timing to the Mixer and the strip', doubled.length === 0, doubled.join(', ') || 'none doubled');
-    t.check('the Mixer leaves mute/solo to the track rows and the master level to the top bar', (await win.locator('.mixer button:has-text("M"), .mixer button:has-text("S"), .mixer .master-strip').count()) === 0);
+    // The Mixer's Master strip holds only the master bus effects (pump, EQ, compressor), not the level.
+    const masterLevel = await win.locator('.mixer .master-strip .slider:has(label:text-is("Master")), .mixer .master-strip .slider:has(label:text-is("Volume")), .mixer .master-strip input[aria-label*="volume" i]').count();
+    t.check('the Mixer leaves mute/solo to the track rows and the master level to the top bar', (await win.locator('.mixer button:has-text("M"), .mixer button:has-text("S")').count()) === 0 && masterLevel === 0, `master level controls in the Mixer: ${masterLevel}`);
     await openTool(win, 'Beat library');
     await win.click('.inspector button.to-mixer');
     t.check('"Level, pan and effects are in the Mixer" opens the Mixer', await win.locator('.mixer').isVisible());
