@@ -465,6 +465,7 @@ button.tb {
 }
 .step-lane-kinds {
   display: flex;
+  flex-wrap: wrap;
   gap: 3px;
 }
 .step-lane-kinds button.on {
@@ -495,7 +496,8 @@ button.tb {
 .lane-slot.live {
   background: var(--slot-live);
 }
-.step-lane-bars.micro .lane-slot::after {
+.step-lane-bars.micro .lane-slot::after,
+.step-lane-bars.pitch .lane-slot::after {
   content: '';
   position: absolute;
   left: 0;

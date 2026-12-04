@@ -104,6 +104,11 @@ PlayModel parsePlayModel(const std::string& text) {
                     st.probability = s.at(2).get<double>();
                     st.micro = s.at(3).get<double>();
                     st.ratchet = static_cast<int>(s.at(4).get<double>());
+                    // Play models before 0.1.5 have five entries.
+                    if (s.size() > 6) {
+                        st.pitch = s.at(5).get<double>();
+                        st.filter = s.at(6).get<double>();
+                    }
                     lane.steps.push_back(st);
                 }
                 lane.length = std::min<int>(lane.length, static_cast<int>(lane.steps.size()));

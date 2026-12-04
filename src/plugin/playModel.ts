@@ -10,7 +10,10 @@
 //     samples: { <superdough sound name>: { file, source } }, currentPattern,
 //     noteMap: [track index or -1, for each MIDI note 0..127] }
 //   track.note: the MIDI note the track's pad sends (-1 none), as shown on the pads.
-//   lane: { length, steps: [[on, velocity, probability, micro, ratchet], ...length] }
+//   lane: { length, steps: [[on, velocity, probability, micro, ratchet, pitch, filter], ...length] }
+//   pitch: the step's semitones on top of the track's; filter: the step's low-pass, 0..1
+//   (1 = open, else a cutoff of 20 * 1000^filter Hz, never above the track's own).
+//   Plugins before 0.1.5 read only the first five entries.
 
 import { hasSound, isAudible, soundKey, stepSeed, trackControls } from '../engine/strudel/fromModel';
 import type { MidiMap } from '../main/ipc';
@@ -19,10 +22,12 @@ import type { Project } from '../model/types';
 
 export const PLAY_MODEL_VERSION = 1;
 
+export type StepTuple = [number, number, number, number, number, number, number];
+
 export interface PlayModelLane {
   length: number;
-  /** [on 0/1, velocity, probability, micro, ratchet] for each of the lane's steps. */
-  steps: [number, number, number, number, number][];
+  /** [on 0/1, velocity, probability, micro, ratchet, pitch, filter] for each of the lane's steps. */
+  steps: StepTuple[];
 }
 
 export interface PlayModel {
@@ -72,7 +77,7 @@ export function playModel(project: Project, missing: Set<string> = new Set(), mi
         if (!lane) return null;
         return {
           length: lane.length,
-          steps: lane.steps.slice(0, lane.length).map((s) => [s.on ? 1 : 0, s.velocity, s.probability, s.micro, s.ratchet] as [number, number, number, number, number]),
+          steps: lane.steps.slice(0, lane.length).map((s) => [s.on ? 1 : 0, s.velocity, s.probability, s.micro, s.ratchet, s.pitch, s.filter] as StepTuple),
         };
       }),
     })),

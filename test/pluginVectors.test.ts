@@ -45,6 +45,8 @@ function randomProject(n: number): Project {
         s.probability = r() < 0.6 ? 1 : Math.round(r() * 100) / 100;
         s.micro = r() < 0.7 ? 0 : Math.round((r() - 0.5) * 100) / 100;
         s.ratchet = r() < 0.8 ? 1 : pick([2, 3, 4, 8]);
+        s.pitch = r() < 0.75 ? 0 : Math.round((r() - 0.5) * 48);
+        s.filter = r() < 0.75 ? 1 : Math.round(r() * 100) / 100;
       });
     }
   }
@@ -52,6 +54,8 @@ function randomProject(n: number): Project {
     t.mute = r() < 0.1;
     t.solo = n % 4 === 3 && r() < 0.2;
     if (r() < 0.1) t.sound = { ...t.sound, sampleId: null };
+    else if (r() < 0.2) t.sound = { ...t.sound, source: 'synth' };
+    if (r() < 0.2) t.sound = { ...t.sound, lowpass: Math.round(200 + r() * 8000) };
   });
   p.song = [
     { patternId: 'p1', bars: 1 + Math.floor(r() * 3) },
@@ -68,7 +72,14 @@ function hits(pattern: ReturnType<typeof patternFromModel>, begin: number, end: 
   return pattern
     .queryArc(begin, end)
     .filter((h) => h.hasOnset())
-    .map((h) => [round(+h.whole!.begin.valueOf()), (h.value.orbit as number) - 1, h.value.velocity as number, round(+h.whole!.end.valueOf() - +h.whole!.begin.valueOf())])
+    .map((h) => [
+      round(+h.whole!.begin.valueOf()),
+      (h.value.orbit as number) - 1,
+      h.value.velocity as number,
+      round(+h.whole!.end.valueOf() - +h.whole!.begin.valueOf()),
+      round((h.value.note ?? h.value.speed) as number),
+      round((h.value.cutoff as number | undefined) ?? -1),
+    ])
     .sort((a, b) => a[0] - b[0] || a[1] - b[1]);
 }
 
@@ -85,7 +96,7 @@ function build() {
       song: { end: songBarsTotal + 3, hits: hits(songPattern(p.song, p.songLoop, byId), 0, songBarsTotal + 3) },
     });
   }
-  return { note: 'Written by test/pluginVectors.test.ts. hit = [cycle, track, velocity, length in cycles].', cases };
+  return { note: 'Written by test/pluginVectors.test.ts. hit = [cycle, track, velocity, length in cycles, note (synth) or speed (sample), low-pass cutoff or -1].', cases };
 }
 
 describe('plugin reference events', () => {
@@ -95,13 +106,15 @@ describe('plugin reference events', () => {
     expect(existsSync(FILE)).toBe(true);
     expect(readFileSync(FILE, 'utf8')).toBe(fresh);
   });
-  it('cover probability, ratchets, timing, swing, polymeters and songs', () => {
+  it('cover probability, ratchets, timing, swing, pitch, filter, polymeters and songs', () => {
     const data = build();
     const all = data.cases.flatMap((c) => c.patterns.flat());
     expect(all.length).toBeGreaterThan(2000);
     expect(new Set(all.map((h) => h[3])).size).toBeGreaterThanOrEqual(5); // ratchets give shorter hits
     expect(all.some((h) => Math.abs(h[0] * 16 - Math.round(h[0] * 16)) > 1e-6)).toBe(true); // off-grid timing
     expect(data.cases.some((c) => !c.model.songLoop) && data.cases.some((c) => c.model.songLoop)).toBe(true);
+    expect(new Set(all.map((h) => h[4])).size).toBeGreaterThan(30); // per-step pitch, on synths and samples
+    expect(all.filter((h) => h[5] > 0 && h[5] < 20000).length).toBeGreaterThan(200); // per-step and track low-pass
   });
 });
 

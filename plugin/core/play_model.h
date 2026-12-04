@@ -2,6 +2,8 @@
 #pragma once
 #include <array>
 #include <map>
+#include <algorithm>
+#include <cmath>
 #include <string>
 #include <vector>
 
@@ -13,7 +15,14 @@ struct Step {
     double probability = 1;
     double micro = 0;
     int ratchet = 1;
+    double pitch = 0;   // semitones on top of the track's
+    double filter = 1;  // the step's low-pass, 0..1 (1 = open); see stepCutoff
 };
+
+/** The step low-pass in Hz, as stepCutoff in types.ts: 20 Hz at 0 to 20 kHz at 1. */
+inline double stepCutoff(double filter) {
+    return 20 * std::pow(1000.0, std::clamp(filter, 0.0, 1.0));
+}
 
 struct Lane {
     int length = 16;

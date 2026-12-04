@@ -38,7 +38,7 @@ export const CHANNELS = {
 
 export const TOOL_TABS = ['library', 'beats', 'track', 'generate', 'pads', 'mixer'] as const;
 export type ToolTab = (typeof TOOL_TABS)[number];
-export const STEP_LANES = ['velocity', 'probability', 'micro'] as const;
+export const STEP_LANES = ['velocity', 'probability', 'micro', 'pitch', 'filter'] as const;
 /** The look: follow Windows' light or dark setting, or always dark, or always light. */
 export const THEMES = ['system', 'dark', 'light'] as const;
 export type Theme = (typeof THEMES)[number];

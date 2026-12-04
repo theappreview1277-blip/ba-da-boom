@@ -179,8 +179,8 @@ export const sectionsFor = (p: Project, o: ArrangeOptions): Section[] =>
 
 type Body = Record<string, Step[]>;
 
-const hitStep = (h: Hit): Step => ({ on: true, velocity: h.velocity, probability: 1, micro: h.micro, ratchet: h.ratchet, locked: false });
-const restStep = (): Step => ({ on: false, velocity: 0.8, probability: 1, micro: 0, ratchet: 1, locked: false });
+const hitStep = (h: Hit): Step => ({ on: true, velocity: h.velocity, probability: 1, micro: h.micro, ratchet: h.ratchet, pitch: 0, filter: 1, locked: false });
+const restStep = (): Step => ({ on: false, velocity: 0.8, probability: 1, micro: 0, ratchet: 1, pitch: 0, filter: 1, locked: false });
 const round2 = (v: number) => Math.round(v * 100) / 100;
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 

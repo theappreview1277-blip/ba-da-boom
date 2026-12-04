@@ -34,7 +34,7 @@ void patternHits(const PlayModel& m, int pi, double origin, double begin, double
                 for (int j = 0; j < r; j++) {
                     const double s = static_cast<double>(k) * L + i + offset + static_cast<double>(j) / r;
                     if (s < lb || s >= le) continue;
-                    out.push_back({origin + s / 16, ti, st.velocity, 1.0 / (16.0 * r)});
+                    out.push_back({origin + s / 16, ti, st.velocity, 1.0 / (16.0 * r), st.pitch, st.filter});
                 }
             }
         }

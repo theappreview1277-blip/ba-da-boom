@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { newProject } from '../src/model/defaults';
 import { setLaneLength, setStep } from '../src/model/ops';
 import { patternFromModel, soundKey } from '../src/engine/strudel/fromModel';
-import type { Project } from '../src/model/types';
+import { stepCutoff, type Project } from '../src/model/types';
 
 const onsets = (p: Project, begin: number, end: number) =>
   patternFromModel(p, p.patterns[0])
@@ -77,5 +77,45 @@ describe('patternFromModel', () => {
     expect(new Set(onsets(p, 0, 1).map((o) => o.s))).toEqual(new Set([soundKey('factory:snare')]));
     p = { ...p, tracks: p.tracks.map((t) => (t.id === 't3' ? { ...t, solo: false, mute: true } : t)) };
     expect(onsets(p, 0, 1).some((o) => o.s === soundKey('factory:snare'))).toBe(false);
+  });
+});
+
+describe('per-step pitch and filter', () => {
+  const values = (p: Project) =>
+    patternFromModel(p, p.patterns[0])
+      .queryArc(0, 1)
+      .filter((h) => h.hasOnset())
+      .sort((a, b) => +a.whole!.begin.valueOf() - +b.whole!.begin.valueOf())
+      .map((h) => h.value);
+
+  it('tunes sample steps by speed and synth steps by note', () => {
+    let p = blank();
+    const id = p.patterns[0].id;
+    p = setStep(p, id, 't1', 0, { on: true, pitch: 12 });
+    p = setStep(p, id, 't1', 4, { on: true, pitch: -12 });
+    p = setStep(p, id, 't1', 8, { on: true });
+    expect(values(p).map((v) => v.speed)).toEqual([2, 0.5, 1]);
+    p = { ...p, tracks: p.tracks.map((t) => (t.id === 't1' ? { ...t, sound: { ...t.sound, source: 'synth' as const, pitch: 2 } } : t)) };
+    const n = p.tracks[0].sound.note + 2;
+    expect(values(p).map((v) => v.note)).toEqual([n + 12, n - 12, n]);
+  });
+
+  it('a reversed sample stays reversed when tuned', () => {
+    let p = blank();
+    p = setStep(p, p.patterns[0].id, 't1', 0, { on: true, pitch: 12 });
+    p = { ...p, tracks: p.tracks.map((t) => (t.id === 't1' ? { ...t, sound: { ...t.sound, reverse: true } } : t)) };
+    expect(values(p)[0].speed).toBe(-2);
+  });
+
+  it('closes the low-pass per step, never opening the track filter', () => {
+    let p = blank();
+    const id = p.patterns[0].id;
+    p = setStep(p, id, 't1', 0, { on: true, filter: 0 });
+    p = setStep(p, id, 't1', 4, { on: true, filter: 0.5 });
+    p = setStep(p, id, 't1', 8, { on: true });
+    expect(values(p).map((v) => v.cutoff)).toEqual([20, stepCutoff(0.5), undefined]);
+    expect(stepCutoff(1)).toBeCloseTo(20000, 6);
+    p = { ...p, tracks: p.tracks.map((t) => (t.id === 't1' ? { ...t, sound: { ...t.sound, lowpass: 400 } } : t)) };
+    expect(values(p).map((v) => v.cutoff)).toEqual([20, 400, 400]);
   });
 });

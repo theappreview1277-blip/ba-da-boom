@@ -4,7 +4,7 @@ import type { ArrangeOptions } from './arrange';
 // audio engine or UI should hold musical state that is not represented here.
 
 export const PROJECT_FORMAT = 'badaboom-project';
-export const PROJECT_FORMAT_VERSION = 4;
+export const PROJECT_FORMAT_VERSION = 5;
 
 export const MAX_STEPS = 64;
 export const STEPS_PER_BAR = 16;
@@ -23,7 +23,19 @@ export interface Step {
   ratchet: number;
   /** Locked steps are left alone by the generators (Euclidean, randomise). */
   locked: boolean;
+  /** Semitones added to the track's pitch for this step, -24..24. */
+  pitch: number;
+  /**
+   * This step's low-pass filter, 0..1: 1 leaves the track's sound as it is, lower values close
+   * the filter (see stepCutoff: 0.5 is about 630 Hz, 0 is 20 Hz). A track low-pass that is
+   * already lower wins.
+   */
+  filter: number;
 }
+
+/** A step's filter value (0..1) as a low-pass cutoff in Hz, on a log scale from 20 Hz to 20 kHz. */
+export const stepCutoff = (filter: number) => 20 * Math.pow(1000, Math.max(0, Math.min(1, filter)));
+export const STEP_PITCH_RANGE = 24;
 
 export interface Lane {
   /** 1..MAX_STEPS. Lanes loop independently, which gives polymeters. */
