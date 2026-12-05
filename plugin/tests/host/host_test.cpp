@@ -242,7 +242,7 @@ int main(int argc, char** argv) {
         auto* editor = plugin->createEditorIfNeeded();
         report->setProperty("editor", editor != nullptr);
         if (editor) {
-            DocumentWindow window("Ba-da-boom", Colours::black, 0);
+            DocumentWindow window("Flint", Colours::black, 0);
             window.setUsingNativeTitleBar(true);
             window.setContentNonOwned(editor, true);
             window.setVisible(true);

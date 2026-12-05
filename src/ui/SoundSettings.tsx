@@ -92,7 +92,7 @@ export function SoundSettings({ sound, outputs, activeOutput, midi, lastNote, cl
             </div>
             <p className="hint midi-last" aria-live="polite">
               {sound.midiOff
-                ? 'MIDI is off. Ba-da-boom has let go of your controllers, so other programs can use them.'
+                ? 'MIDI is off. Flint has let go of your controllers, so other programs can use them.'
                 : !midi.inputs.length
                 ? 'No MIDI controller connected. Plug one in and it is found straight away.'
                 : lastNote

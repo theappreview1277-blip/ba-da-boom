@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Ba-da-boom</title>
+    <title>Flint</title>
     <!-- Sets the light or dark look before anything is drawn, and hides the splash if start-up stalls. -->
     <script src="./boot.js"></script>
     <style>
@@ -37,18 +37,19 @@
       #splash .splash-note {
         opacity: 0.6;
       }
-      #splash svg rect.lit {
-        animation: splash-step 0.9s steps(1) infinite;
+      #splash svg path {
+        transform-origin: 128px 132px;
+        animation: splash-spark 0.9s ease-in-out infinite;
       }
-      @keyframes splash-step {
-        50% { opacity: 0.55; }
+      @keyframes splash-spark {
+        50% { transform: scale(0.9); opacity: 0.75; }
       }
     </style>
   </head>
   <body>
-    <div id="splash" role="status" aria-label="Ba-da-boom is starting">
-      <svg width="96" height="96" viewBox="0 0 256 256" aria-hidden="true"><rect width="256" height="256" rx="56" fill="#121316"/><rect x="40" y="40" width="40" height="40" rx="9" class="lit" fill="#c6e04b"/><rect x="108" y="40" width="40" height="40" rx="9" class="lit" fill="#c6e04b"/><rect x="176" y="40" width="40" height="40" rx="9" class="lit" fill="#c6e04b"/><rect x="40" y="108" width="40" height="40" rx="9" fill="#2a2d33"/><rect x="108" y="108" width="40" height="40" rx="9" class="lit" fill="#ff9f43"/><rect x="176" y="108" width="40" height="40" rx="9" fill="#2a2d33"/><rect x="40" y="176" width="40" height="40" rx="9" class="lit" fill="#ff5a4f"/><rect x="108" y="176" width="40" height="40" rx="9" fill="#2a2d33"/><rect x="176" y="176" width="40" height="40" rx="9" class="lit" fill="#ff5a4f"/></svg>
-      <div class="splash-name">Ba-da-boom</div>
+    <div id="splash" role="status" aria-label="Flint is starting">
+      <svg width="96" height="96" viewBox="0 0 256 256" aria-hidden="true"><defs><radialGradient id="glow" cx="128" cy="140" r="150" gradientUnits="userSpaceOnUse"><stop offset="0.1" stop-color="#6b3420"/><stop offset="1" stop-color="#6b3420" stop-opacity="0"/></radialGradient><linearGradient id="fire" x1="0" y1="46" x2="0" y2="208" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#ffb347"/><stop offset="1" stop-color="#f0503a"/></linearGradient></defs><rect width="256" height="256" rx="56" fill="#1c1416"/><rect width="256" height="256" rx="56" fill="url(#glow)"/><path d="M128.0 44.0 L140.3 98.2 L165.3 87.6 L159.2 114.0 L204.8 118.5 L163.3 138.9 L178.9 163.8 L150.7 160.0 L153.3 201.5 L128.0 168.0 L107.5 188.4 L104.9 159.6 L62.2 170.0 L92.4 137.6 L71.3 119.9 L97.1 113.5 L80.4 75.3 L115.7 98.2 Z" fill="url(#fire)" stroke="url(#fire)" stroke-width="3" stroke-linejoin="round"/><circle cx="128" cy="132" r="17" fill="#fbe3c8"/></svg>
+      <div class="splash-name">Flint</div>
       <div class="splash-note">Loading sounds…</div>
     </div>
     <div id="root"></div>

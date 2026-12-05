@@ -41,13 +41,13 @@ jobs:
         run: |
           curl -sSL -o pluginval.zip https://github.com/Tracktion/pluginval/releases/download/v1.0.4/pluginval_Windows.zip
           7z x -y pluginval.zip > /dev/null
-          ./pluginval.exe --strictness-level 10 --validate-in-process --timeout-ms 300000 --output-dir pluginval-logs "plugin/build/Badaboom_artefacts/Release/VST3/Ba-da-boom.vst3"
+          ./pluginval.exe --strictness-level 10 --validate-in-process --timeout-ms 300000 --output-dir pluginval-logs "plugin/build/Badaboom_artefacts/Release/VST3/Flint.vst3"
       - name: clap-validator
         shell: bash
         run: |
           curl -sSL -o cv.zip https://github.com/free-audio/clap-validator/releases/download/0.3.2/clap-validator-0.3.2-windows.zip
           7z x -y cv.zip > /dev/null
-          "$(find . -name clap-validator.exe | head -1)" validate "plugin/build/Badaboom_artefacts/Release/CLAP/Ba-da-boom.clap"
+          "$(find . -name clap-validator.exe | head -1)" validate "plugin/build/Badaboom_artefacts/Release/CLAP/Flint.clap"
       - name: Download Electron
         shell: bash
         run: |
@@ -58,7 +58,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: Ba-da-boom-plugin-windows
+          name: Flint-plugin-windows
           path: |
             plugin/build/Badaboom_artefacts/Release/VST3/
             plugin/build/Badaboom_artefacts/Release/CLAP/
@@ -92,12 +92,12 @@ jobs:
         run: |
           curl -sSL -o pluginval.zip https://github.com/Tracktion/pluginval/releases/download/v1.0.4/pluginval_Linux.zip
           unzip -o -q pluginval.zip
-          xvfb-run -a ./pluginval --strictness-level 10 --validate-in-process --timeout-ms 300000 plugin/build/Badaboom_artefacts/Release/VST3/Ba-da-boom.vst3
+          xvfb-run -a ./pluginval --strictness-level 10 --validate-in-process --timeout-ms 300000 plugin/build/Badaboom_artefacts/Release/VST3/Flint.vst3
       - name: clap-validator
         run: |
           curl -sSL -o cv.tar.gz https://github.com/free-audio/clap-validator/releases/download/0.3.2/clap-validator-0.3.2-ubuntu-18.04.tar.gz
           tar xzf cv.tar.gz
-          xvfb-run -a "$(find . -name clap-validator -type f | head -1)" validate plugin/build/Badaboom_artefacts/Release/CLAP/Ba-da-boom.clap
+          xvfb-run -a "$(find . -name clap-validator -type f | head -1)" validate plugin/build/Badaboom_artefacts/Release/CLAP/Flint.clap
       - name: Download Electron
         run: |
           for i in 1 2 3 4; do node node_modules/electron/install.js && node -e "require('electron')" && exit 0; sleep $((i * 15)); done

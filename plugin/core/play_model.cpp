@@ -74,7 +74,7 @@ PlayModel parsePlayModel(const std::string& text) {
     if (!j.is_object()) throw std::runtime_error("The beat could not be read: not an object");
     PlayModel m;
     m.version = static_cast<int>(num(j, "version", 1));
-    if (m.version > 1) throw std::runtime_error("This beat was made by a newer Ba-da-boom. Update the plugin to play it.");
+    if (m.version > 1) throw std::runtime_error("This beat was made by a newer Flint. Update the plugin to play it.");
     m.bpm = num(j, "bpm", 120);
     m.swing = num(j, "swing", 50);
     m.seed = num(j, "seed", 1);

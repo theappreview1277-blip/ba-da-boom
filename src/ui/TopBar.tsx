@@ -75,7 +75,7 @@ export function TopBar(props: TopBarProps) {
     <header className={`topbar ${compact ? Array.from({ length: compact }, (_, i) => `c${i + 1}`).join(' ') : ''}`} ref={topbarRef}>
       <div className="brand">
         <Logo size={22} />
-        <span className="lbl">Ba-da-boom</span>
+        <span className="lbl">Flint</span>
       </div>
       <div className="group" role="toolbar" aria-label="File">
         <button className="tb" onClick={props.onNew} title="New project: start from a template" aria-label="New"><Icon name="new" /><span className="lbl">New</span></button>

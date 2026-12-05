@@ -16,7 +16,7 @@ console.log = (...a) => {
 };
 
 const started = new Date();
-console.log(`Ba-da-boom full test run, ${started.toISOString()}`);
+console.log(`Flint full test run, ${started.toISOString()}`);
 console.log(usingInstalledApp() ? `App under test: installed app at ${process.env.ELECTRON_EXE}` : 'App under test: development build');
 
 const results = [];

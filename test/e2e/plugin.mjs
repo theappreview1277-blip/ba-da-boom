@@ -59,7 +59,7 @@ const HOST =
   ].find(existsSync);
 const VST3 =
   process.env.BDB_VST3 ??
-  [join(REPO, '..', 'build-plugin', 'Badaboom_artefacts', 'Release', 'VST3', 'Ba-da-boom.vst3'), join(REPO, 'plugin', 'build', 'Badaboom_artefacts', 'Release', 'VST3', 'Ba-da-boom.vst3')].find(existsSync);
+  [join(REPO, '..', 'build-plugin', 'Badaboom_artefacts', 'Release', 'VST3', 'Flint.vst3'), join(REPO, 'plugin', 'build', 'Badaboom_artefacts', 'Release', 'VST3', 'Flint.vst3')].find(existsSync);
 // The CLAP and its test host (tests/host/clap_host_test.cpp), which loads it through the CLAP API.
 const CLAP_HOST =
   process.env.BDB_CLAP_HOST_TEST ??
@@ -70,10 +70,10 @@ const CLAP_HOST =
   ].find(existsSync);
 const CLAP =
   process.env.BDB_CLAP ??
-  [join(REPO, '..', 'build-plugin', 'Badaboom_artefacts', 'Release', 'CLAP', 'Ba-da-boom.clap'), join(REPO, 'plugin', 'build', 'Badaboom_artefacts', 'Release', 'CLAP', 'Ba-da-boom.clap')].find(existsSync);
+  [join(REPO, '..', 'build-plugin', 'Badaboom_artefacts', 'Release', 'CLAP', 'Flint.clap'), join(REPO, 'plugin', 'build', 'Badaboom_artefacts', 'Release', 'CLAP', 'Flint.clap')].find(existsSync);
 const STANDALONE =
   process.env.BDB_STANDALONE ??
-  [join(REPO, '..', 'build-plugin', 'Badaboom_artefacts', 'Release', 'Standalone', 'Ba-da-boom'), join(REPO, 'plugin', 'build', 'Badaboom_artefacts', 'Release', 'Standalone', 'Ba-da-boom')].find(existsSync);
+  [join(REPO, '..', 'build-plugin', 'Badaboom_artefacts', 'Release', 'Standalone', 'Flint'), join(REPO, 'plugin', 'build', 'Badaboom_artefacts', 'Release', 'Standalone', 'Flint')].find(existsSync);
 const FACTORY = process.env.BDB_FACTORY ?? join(REPO, 'resources', 'samples');
 
 // One setting each, on top of the base beat (track index -> sound patch).
@@ -447,7 +447,7 @@ export async function run(t, { limitDb = Number(process.env.BDB_PARITY_DB ?? -50
         else if (k.f.endsWith('plugin-settings.json')) rmSync(k.f, { force: true });
       }
       const host = existsSync(join(hostDir, 'host.json')) ? JSON.parse(readFileSync(join(hostDir, 'host.json'), 'utf8')) : { error: out.stderr || `exit ${out.status}` };
-      t.check('the host loads the plugin as an instrument', !host.error && host.name === 'Ba-da-boom' && host.isInstrument, host.error ?? host.name);
+      t.check('the host loads the plugin as an instrument', !host.error && host.name === 'Flint' && host.isInstrument, host.error ?? host.name);
       t.check('all 17 stereo outputs can be switched on (the mix and one per track)', host.allOutputs === true && host.outputChannels === 34, `${host.allOutputs} ${host.outputChannels}`);
       t.check('it takes MIDI in and sends MIDI out', host.acceptsMidi && host.producesMidi);
       const app = got.ch.map(fromBase64).map((c) => c.subarray(0, host.frames));

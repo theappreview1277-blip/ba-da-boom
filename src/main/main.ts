@@ -18,6 +18,9 @@ import { Updates } from './updates';
 
 const isDev = process.env.BDB_DEV === '1';
 const RENDERER_DIR = join(__dirname, '..', 'dist');
+// The app was called Ba-da-boom before 0.1.8. Keep its data folder (%APPDATA%\Ba-da-boom: settings,
+// imported sounds, autosave, kits), which the plugin shares, rather than start an empty Flint one.
+if (!app.commandLine.hasSwitch('user-data-dir')) app.setPath('userData', join(app.getPath('appData'), 'Ba-da-boom'));
 const userDir = () => app.getPath('userData');
 const POOL_DIR = () => join(userDir(), 'sample-pool');
 const SETTINGS_FILE = () => join(userDir(), 'settings.json');
@@ -141,7 +144,7 @@ function createWindow() {
     minWidth: 1000,
     minHeight: 640,
     backgroundColor: windowBackground(),
-    title: 'Ba-da-boom',
+    title: 'Flint',
     show: false,
     webPreferences: {
       preload: join(__dirname, 'preload.js'),
@@ -260,8 +263,8 @@ function registerIpc() {
       const r = await dialog.showOpenDialog(win!, {
         title: 'Open project',
         filters: [
-          { name: 'Ba-da-boom project or beat', extensions: [PROJECT_EXT, BEAT_EXT] },
-          { name: 'Ba-da-boom project', extensions: [PROJECT_EXT] },
+          { name: 'Flint project or beat', extensions: [PROJECT_EXT, BEAT_EXT] },
+          { name: 'Flint project', extensions: [PROJECT_EXT] },
           { name: 'Shared beat', extensions: [BEAT_EXT] },
         ],
         properties: ['openFile'],
@@ -270,7 +273,7 @@ function registerIpc() {
       path = r.filePaths[0];
     }
     // A beat file is a few KB of text; anything much bigger isn't one.
-    if (path.toLowerCase().endsWith(`.${BEAT_EXT}`) && (await fs.stat(path)).size > 2_000_000) throw new Error('That is not a Ba-da-boom beat file.');
+    if (path.toLowerCase().endsWith(`.${BEAT_EXT}`) && (await fs.stat(path)).size > 2_000_000) throw new Error('That is not a Flint beat file.');
     const text = await fs.readFile(path, 'utf8');
     // Bring the project's collected samples into the pool so they can be played.
     const samplesDir = join(dirname(path), 'samples');
@@ -296,7 +299,7 @@ function registerIpc() {
       const r = await dialog.showSaveDialog(win!, {
         title: 'Save project',
         defaultPath: join(app.getPath('documents'), `${req?.name || 'Untitled'}`),
-        filters: [{ name: 'Ba-da-boom project', extensions: [PROJECT_EXT] }],
+        filters: [{ name: 'Flint project', extensions: [PROJECT_EXT] }],
       });
       if (r.canceled || !r.filePath) return null;
       // Each project gets its own folder: <chosen>/<name>.badaboom + samples/
@@ -509,10 +512,10 @@ if (!app.requestSingleInstanceLock()) {
   app.quit();
 } else {
   initLog(userDir());
-  log('info', 'main', `Ba-da-boom ${app.getVersion()} starting (Electron ${process.versions.electron}, ${process.platform} ${process.getSystemVersion?.() ?? ''} ${process.arch})`);
+  log('info', 'main', `Flint ${app.getVersion()} starting (Electron ${process.versions.electron}, ${process.platform} ${process.getSystemVersion?.() ?? ''} ${process.arch})`);
   process.on('uncaughtException', (e) => {
     log('error', 'main', e);
-    dialog.showErrorBox('Ba-da-boom', `Something went wrong: ${e.message}\n\nDetails were written to the log file:\n${logFile()}`);
+    dialog.showErrorBox('Flint', `Something went wrong: ${e.message}\n\nDetails were written to the log file:\n${logFile()}`);
   });
   process.on('unhandledRejection', (e) => log('error', 'main', e));
   app.on('render-process-gone', (_e, _wc, d) => log('error', 'main', `Window process ended: ${d.reason} (exit code ${d.exitCode})`));

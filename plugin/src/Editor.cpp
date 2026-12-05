@@ -88,8 +88,11 @@ juce::File appResources() {
         const auto dir = juce::WindowsRegistry::getValue(juce::String(root) + "\\Software\\Ba-da-boom\\InstallLocation");
         if (dir.isNotEmpty()) tries.push_back(juce::File(dir).getChildFile("resources"));
     }
-    tries.push_back(juce::File::getSpecialLocation(juce::File::windowsLocalAppData).getChildFile("Programs").getChildFile("Ba-da-boom").getChildFile("resources"));
-    tries.push_back(juce::File::getSpecialLocation(juce::File::globalApplicationsDirectory).getChildFile("Ba-da-boom").getChildFile("resources"));
+    // Fresh installs go to Flint; ones updated from before the rename stay in Ba-da-boom.
+    for (auto* name : {"Flint", "Ba-da-boom"}) {
+        tries.push_back(juce::File::getSpecialLocation(juce::File::windowsLocalAppData).getChildFile("Programs").getChildFile(name).getChildFile("resources"));
+        tries.push_back(juce::File::getSpecialLocation(juce::File::globalApplicationsDirectory).getChildFile(name).getChildFile("resources"));
+    }
 #endif
     for (auto& f : tries)
         if (f.getChildFile("kits").isDirectory() || f.getChildFile("acoustic").isDirectory()) return f;

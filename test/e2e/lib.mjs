@@ -1,6 +1,6 @@
 // Shared helpers for the end-to-end tests.
 //
-// Every test launches the real Electron app: the installed Ba-da-boom.exe when
+// Every test launches the real Electron app: the installed Flint.exe when
 // ELECTRON_EXE is set, otherwise the development build (`npx electron .`).
 // Each launch uses its own temporary profile, so tests never touch the user's
 // autosave or samples and still run while the user has the app open.

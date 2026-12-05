@@ -51,7 +51,7 @@ export function RecoverDialog({ modal, onClose, onOpen, onRecover }: {
 }) {
   return (
     <Dialog title="Recover unsaved work?">
-      <p>Ba-da-boom did not close normally last time. Your most recent autosave can be restored.</p>
+      <p>Flint did not close normally last time. Your most recent autosave can be restored.</p>
       {modal.missing.length > 0 && <p className="warn">{modal.missing.length} imported sample(s) from that session could not be found.</p>}
       {modal.launch && <p>Or open {fileName(modal.launch)}, the project you double-clicked, and leave the unsaved work.</p>}
       <div className="actions">
@@ -234,7 +234,7 @@ export function ExportDialog({ ctx, project, prefs, setPrefs, stop, onClose }: {
 
 export function WelcomeDialog({ onClose, onOpen, onLibrary, onTemplates }: { onClose: () => void; onOpen: () => void; onLibrary: () => void; onTemplates: () => void }) {
   return (
-    <Dialog title="Welcome to Ba-da-boom" wide>
+    <Dialog title="Welcome to Flint" wide>
       <div className="welcome">
         <Logo size={72} />
         <div>
@@ -282,7 +282,7 @@ export function AboutDialog({ modal, update, setUpdate, onClose, onRestart, onWe
   onWelcome: () => void;
 }) {
   return (
-    <Dialog title="About Ba-da-boom" wide>
+    <Dialog title="About Flint" wide>
       <p>Version {modal.version} · {modal.platform}</p>
       <div className="about-update">
         {update.state === 'ready' ? (
@@ -297,7 +297,7 @@ export function AboutDialog({ modal, update, setUpdate, onClose, onRestart, onWe
         <span className="update-text" role="status">{updateText(update)}</span>
       </div>
       <p>
-        Ba-da-boom is free software under the GNU Affero General Public License v3.0 or later. Its pattern engine and audio
+        Flint is free software under the GNU Affero General Public License v3.0 or later. Its pattern engine and audio
         engine are <strong>Strudel</strong> (strudel.cc), © Strudel contributors, also AGPL-3.0-or-later. You can get the
         complete source code of this version at https://github.com/theappreview1277-blip/ba-da-boom.
       </p>

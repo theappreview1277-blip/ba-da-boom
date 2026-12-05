@@ -5,10 +5,10 @@ import { rateLimiter } from '../src/main/log';
 
 describe('project file from the command line', () => {
   it('finds a .badaboom file Windows passes to the installed app', () => {
-    expect(projectFileFromArgs(['C:\\Ba-da-boom.exe', 'C:\\Beats\\Funk.badaboom'], 'C:\\', win32)).toBe('C:\\Beats\\Funk.badaboom');
+    expect(projectFileFromArgs(['C:\\Flint.exe', 'C:\\Beats\\Funk.badaboom'], 'C:\\', win32)).toBe('C:\\Beats\\Funk.badaboom');
   });
   it('resolves a Windows path relative to the folder it was started in', () => {
-    expect(projectFileFromArgs(['C:\\Ba-da-boom.exe', 'Funk.badaboom'], 'D:\\Beats', win32)).toBe('D:\\Beats\\Funk.badaboom');
+    expect(projectFileFromArgs(['C:\\Flint.exe', 'Funk.badaboom'], 'D:\\Beats', win32)).toBe('D:\\Beats\\Funk.badaboom');
   });
   it('skips switches and the app folder in development', () => {
     expect(projectFileFromArgs(['electron', '.', '--no-sandbox', '--user-data-dir=/tmp/x', '/home/a/b.badaboom'], '/')).toBe('/home/a/b.badaboom');
@@ -17,7 +17,7 @@ describe('project file from the command line', () => {
     expect(projectFileFromArgs(['app', 'My Beat.BADABOOM'], '/work')).toBe(resolve('/work', 'My Beat.BADABOOM'));
   });
   it('also takes a .bdbeat beat file', () => {
-    expect(projectFileFromArgs(['C:\\Ba-da-boom.exe', 'C:\\Beats\\Funk.bdbeat'], 'C:\\', win32)).toBe('C:\\Beats\\Funk.bdbeat');
+    expect(projectFileFromArgs(['C:\\Flint.exe', 'C:\\Beats\\Funk.bdbeat'], 'C:\\', win32)).toBe('C:\\Beats\\Funk.bdbeat');
   });
   it('returns null without a project file', () => {
     expect(projectFileFromArgs(['app', 'song.wav', '--flag'], '/')).toBeNull();
@@ -27,7 +27,7 @@ describe('project file from the command line', () => {
 
 describe('beat link from the command line', () => {
   it('finds a badaboom:// link Windows passes after "--"', () => {
-    expect(beatLinkFromArgs(['C:\\Ba-da-boom.exe', '--', 'badaboom://beat/BDB1-abc'])).toBe('badaboom://beat/BDB1-abc');
+    expect(beatLinkFromArgs(['C:\\Flint.exe', '--', 'badaboom://beat/BDB1-abc'])).toBe('badaboom://beat/BDB1-abc');
     expect(beatLinkFromArgs(['app', '--allow-file-access-from-files', 'BADABOOM://beat/BDB1-x'])).toBe('BADABOOM://beat/BDB1-x');
   });
   it('returns null without a link, and ignores the app path and very long arguments', () => {

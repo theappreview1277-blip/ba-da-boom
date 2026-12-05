@@ -8,7 +8,7 @@ export function UpdateBanner({ update, onDownload, onRestart, onLater }: { updat
     <div className="update-banner" role="status" data-state={update.state}>
       {update.state === 'available' && (
         <>
-          <span>Ba-da-boom {update.version} is out.</span>
+          <span>Flint {update.version} is out.</span>
           <button className="primary" onClick={onDownload}>Download</button>
           <button onClick={onLater}>Later</button>
         </>

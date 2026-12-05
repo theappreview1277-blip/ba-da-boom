@@ -12,7 +12,7 @@ export async function run(t) {
   const blur = () => win.evaluate(() => document.activeElement?.blur());
   try {
     // 1. Welcome screen and logo.
-    const welcome = win.locator('.modal[aria-label="Welcome to Ba-da-boom"]');
+    const welcome = win.locator('.modal[aria-label="Welcome to Flint"]');
     t.check('the first start shows the welcome screen', await welcome.isVisible().catch(() => false));
     t.check('the welcome screen and the top bar show the logo', (await win.locator('.welcome svg.logo').count()) === 1 && (await win.locator('.brand svg.logo').count()) === 1);
     await welcome.locator('button:has-text("Browse the Beat library")').click();
@@ -21,10 +21,10 @@ export async function run(t) {
     await sleep(500);
     await closeApp(app, win);
     ({ app, win, pageErrors } = await launchApp(profile, [], {}, { welcome: true }));
-    t.check('the next start goes straight to work', !(await win.locator('.modal[aria-label="Welcome to Ba-da-boom"]').isVisible().catch(() => false)));
+    t.check('the next start goes straight to work', !(await win.locator('.modal[aria-label="Welcome to Flint"]').isVisible().catch(() => false)));
     await win.click('button.about');
     await win.click('.modal button:has-text("Welcome screen")');
-    t.check('About can show the welcome screen again', await win.locator('.modal[aria-label="Welcome to Ba-da-boom"]').isVisible());
+    t.check('About can show the welcome screen again', await win.locator('.modal[aria-label="Welcome to Flint"]').isVisible());
     await win.click('.modal button:has-text("Start with this beat")');
 
     // 2. Knobs.

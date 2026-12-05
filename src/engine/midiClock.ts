@@ -1,7 +1,7 @@
 // MIDI clock (step F): follow another program's or device's clock, and send our own.
 //
 // MIDI clock is 24 pulses (0xF8) per quarter note, with Start (0xFA), Continue (0xFB),
-// Stop (0xFC) and Song Position Pointer (0xF2, in 16th notes). One bar of Ba-da-boom
+// Stop (0xFC) and Song Position Pointer (0xF2, in 16th notes). One bar of Flint
 // (one Strudel cycle) is four quarter notes, so 96 pulses.
 
 export const PULSES_PER_BAR = 96;

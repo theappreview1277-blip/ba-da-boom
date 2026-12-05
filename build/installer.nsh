@@ -11,25 +11,32 @@
 !macro customInstall
   WriteRegStr SHELL_CONTEXT "${UNINSTALL_REGISTRY_KEY}" InstallLocation "$INSTDIR"
   ; The plugins look here for the kits installed with the app (plugin/src/Editor.cpp, appResources).
+  ; The key keeps the app's first name, Ba-da-boom, so plugins from before the rename find it too.
   WriteRegStr SHELL_CONTEXT "Software\Ba-da-boom" InstallLocation "$INSTDIR"
   ; badaboom:// beat links (Share a beat > Copy link) open the app with the link. The "--" ends
   ; command-line switches, so nothing in a link can be read as one.
-  WriteRegStr SHELL_CONTEXT "Software\Classes\badaboom" "" "URL:Ba-da-boom beat"
+  WriteRegStr SHELL_CONTEXT "Software\Classes\badaboom" "" "URL:Flint beat"
   WriteRegStr SHELL_CONTEXT "Software\Classes\badaboom" "URL Protocol" ""
   WriteRegStr SHELL_CONTEXT "Software\Classes\badaboom\DefaultIcon" "" "$INSTDIR\${APP_EXECUTABLE_FILENAME},0"
   WriteRegStr SHELL_CONTEXT "Software\Classes\badaboom\shell\open\command" "" '"$INSTDIR\${APP_EXECUTABLE_FILENAME}" -- "%1"'
-  IfFileExists "$INSTDIR\resources\plugins\Ba-da-boom.vst3\*.*" 0 +4
+  ; Before 0.1.8 the app and plugins were called Ba-da-boom. The plugins keep their ids, so
+  ; take the old copies away or a DAW would list the same plugin twice.
+  RMDir /r "$LOCALAPPDATA\Programs\Common\VST3\Ba-da-boom.vst3"
+  Delete "$LOCALAPPDATA\Programs\Common\CLAP\Ba-da-boom.clap"
+  IfFileExists "$INSTDIR\resources\plugins\Flint.vst3\*.*" 0 +5
     CreateDirectory "$LOCALAPPDATA\Programs\Common\VST3"
-    RMDir /r "$LOCALAPPDATA\Programs\Common\VST3\Ba-da-boom.vst3"
-    CopyFiles /SILENT "$INSTDIR\resources\plugins\Ba-da-boom.vst3" "$LOCALAPPDATA\Programs\Common\VST3"
-  IfFileExists "$INSTDIR\resources\plugins\Ba-da-boom.clap" 0 +3
+    RMDir /r "$LOCALAPPDATA\Programs\Common\VST3\Flint.vst3"
+    CopyFiles /SILENT "$INSTDIR\resources\plugins\Flint.vst3" "$LOCALAPPDATA\Programs\Common\VST3"
+    ; Explorer shows the bundle's own icon (desktop.ini + Plugin.ico) only on a system folder.
+    SetFileAttributes "$LOCALAPPDATA\Programs\Common\VST3\Flint.vst3" SYSTEM
+  IfFileExists "$INSTDIR\resources\plugins\Flint.clap" 0 +3
     CreateDirectory "$LOCALAPPDATA\Programs\Common\CLAP"
-    CopyFiles /SILENT "$INSTDIR\resources\plugins\Ba-da-boom.clap" "$LOCALAPPDATA\Programs\Common\CLAP"
+    CopyFiles /SILENT "$INSTDIR\resources\plugins\Flint.clap" "$LOCALAPPDATA\Programs\Common\CLAP"
 !macroend
 
 !macro customUnInstall
   DeleteRegKey SHELL_CONTEXT "Software\Ba-da-boom"
   DeleteRegKey SHELL_CONTEXT "Software\Classes\badaboom"
-  RMDir /r "$LOCALAPPDATA\Programs\Common\VST3\Ba-da-boom.vst3"
-  Delete "$LOCALAPPDATA\Programs\Common\CLAP\Ba-da-boom.clap"
+  RMDir /r "$LOCALAPPDATA\Programs\Common\VST3\Flint.vst3"
+  Delete "$LOCALAPPDATA\Programs\Common\CLAP\Flint.clap"
 !macroend

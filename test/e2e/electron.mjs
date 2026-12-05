@@ -79,7 +79,7 @@ export async function run(t) {
     await win.keyboard.press('Space');
     if (usingInstalledApp() && process.platform === 'win32') {
       // The installer's uninstall entry, as Windows "Installed apps" sees it.
-      const out = execFileSync('reg', ['query', 'HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall', '/s', '/f', 'Ba-da-boom', '/d'], { encoding: 'utf8' });
+      const out = execFileSync('reg', ['query', 'HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall', '/s', '/f', 'Flint', '/d'], { encoding: 'utf8' });
       const key = out.split(/\r?\n/).find((l) => l.startsWith('HKEY_'));
       const values = key ? execFileSync('reg', ['query', key], { encoding: 'utf8' }) : '';
       const loc = /InstallLocation\s+REG_SZ\s+(.+)/.exec(values)?.[1]?.trim();

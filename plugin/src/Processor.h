@@ -1,4 +1,4 @@
-// The Ba-da-boom VST3 / CLAP plugin: an instrument that plays the beat in time with the
+// The Flint VST3 / CLAP plugin: an instrument that plays the beat in time with the
 // host, on a stereo mix and one stereo output per track, with the app's screen as its editor.
 #pragma once
 #include <juce_audio_processors/juce_audio_processors.h>
@@ -10,7 +10,7 @@ namespace bdb {
 
 /** Where the plugin keeps things on disk (shared with the app where it makes sense). */
 struct PluginPaths {
-    static juce::File appData();      // %APPDATA%\Ba-da-boom, the app's own folder
+    static juce::File appData();      // %APPDATA%\Ba-da-boom, the app's own folder (its name from before the rename)
     static juce::File pool();         // the app's sample pool: imported sounds by content hash
     static juce::File resources();    // the plugin's screen and factory samples, unpacked once per version
     static juce::File settings();     // the plugin screen's settings
@@ -32,7 +32,7 @@ public:
 
     juce::AudioProcessorEditor* createEditor() override;
     bool hasEditor() const override { return true; }
-    const juce::String getName() const override { return "Ba-da-boom"; }
+    const juce::String getName() const override { return "Flint"; }
     bool acceptsMidi() const override { return true; }
     bool producesMidi() const override { return true; }
     bool isMidiEffect() const override { return false; }

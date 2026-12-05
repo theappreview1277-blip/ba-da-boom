@@ -1,4 +1,4 @@
-# Ba-da-boom architecture
+# Flint architecture
 
 ## Layers
 

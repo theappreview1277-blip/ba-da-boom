@@ -158,7 +158,7 @@ export function ShareDialog({ ctx, project, onClose, onOpenBeat }: {
   return (
     <Dialog title="Share a beat" wide>
       <p>
-        Anyone with Ba-da-boom can open this beat: all patterns, the song, tempo, swing and every track's sound settings.
+        Anyone with Flint can open this beat: all patterns, the song, tempo, swing and every track's sound settings.
         Factory and drum machine kit sounds come along by name.
       </p>
       {replaced.length > 0 && (
@@ -168,7 +168,7 @@ export function ShareDialog({ ctx, project, onClose, onOpenBeat }: {
         </p>
       )}
       <textarea className="beat-code" readOnly value={code || 'Making the code…'} aria-label="Beat code" rows={4} onFocus={(e) => e.currentTarget.select()} />
-      <p className="hint">{code ? `${code.length.toLocaleString()} characters.` : ''} The link opens Ba-da-boom straight away where it is installed; the code can be pasted into Share a beat on any copy.</p>
+      <p className="hint">{code ? `${code.length.toLocaleString()} characters.` : ''} The link opens Flint straight away where it is installed; the code can be pasted into Share a beat on any copy.</p>
       <div className="share-actions">
         <button className="primary" disabled={!code} onClick={() => copy(code, 'Beat code')}>Copy code</button>
         {!inPlugin && <button disabled={!code} onClick={() => copy(beatLink(code), 'Beat link')}>Copy link</button>}
