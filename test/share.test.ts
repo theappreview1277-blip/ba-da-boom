@@ -134,7 +134,7 @@ describe('sharing a beat', () => {
   });
 
   it('refuses text that is not a code, and damaged or cut-off codes, with a clear message', async () => {
-    await expect(decodeBeat('hello')).rejects.toThrow(/not a Ba-da-boom beat code/);
+    await expect(decodeBeat('hello')).rejects.toThrow(/not a Flint beat code/);
     const { code } = await encodeBeat(templateProject('house'));
     await expect(decodeBeat(code.slice(0, code.length - 40))).rejects.toBeInstanceOf(ProjectFormatError);
     await expect(decodeBeat(`${BEAT_PREFIX}AAAA`)).rejects.toThrow(/incomplete or damaged/);

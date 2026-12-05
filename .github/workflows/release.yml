@@ -43,8 +43,8 @@ jobs:
           cmake -S plugin -B plugin/build -A x64 -DBDB_TESTS=OFF -DJUCE_WEBVIEW2_PACKAGE_LOCATION="$RUNNER_TEMP/nuget"
           cmake --build plugin/build --config Release --parallel --target Badaboom_VST3 Badaboom_CLAP
           mkdir -p plugin-dist
-          cp -r plugin/build/Badaboom_artefacts/Release/VST3/Ba-da-boom.vst3 plugin-dist/
-          cp plugin/build/Badaboom_artefacts/Release/CLAP/Ba-da-boom.clap plugin-dist/
+          cp -r plugin/build/Badaboom_artefacts/Release/VST3/Flint.vst3 plugin-dist/
+          cp plugin/build/Badaboom_artefacts/Release/CLAP/Flint.clap plugin-dist/
           ls -R plugin-dist | head -20
       # electron-builder only builds; the release is made here in one step, because its own
       # publisher uploaded the files in parallel and raced itself creating the release.
@@ -56,11 +56,11 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           V="$(node -p 'require("./package.json").version')"
-          FILES=(release/Ba-da-boom-Setup-$V-x64-unsigned.exe release/Ba-da-boom-Setup-$V-x64-unsigned.exe.blockmap release/latest.yml)
+          FILES=(release/Flint-Setup-$V-x64-unsigned.exe release/Flint-Setup-$V-x64-unsigned.exe.blockmap release/latest.yml)
           ls -l "${FILES[@]}"
           if gh release view "v$V" > /dev/null 2>&1; then
             gh release upload "v$V" "${FILES[@]}" --clobber
           else
-            gh release create "v$V" "${FILES[@]}" --target "$GITHUB_SHA" --title "Ba-da-boom $V" --notes "Windows installer (x64, not code-signed yet, so Windows SmartScreen may warn). Installed copies of Ba-da-boom offer this update by themselves."
+            gh release create "v$V" "${FILES[@]}" --target "$GITHUB_SHA" --title "Flint $V" --notes "Windows installer (x64, not code-signed yet, so Windows SmartScreen may warn). Installed copies of Flint offer this update by themselves."
           fi
           gh release view "v$V" --json assets --jq '.assets[].name'

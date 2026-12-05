@@ -1,10 +1,10 @@
 {
   "name": "badaboom",
-  "productName": "Ba-da-boom",
-  "version": "0.1.7",
+  "productName": "Flint",
+  "version": "0.1.8",
   "description": "Drum machine with a visual step sequencer, powered by Strudel's pattern engine",
   "license": "AGPL-3.0-or-later",
-  "author": "Ba-da-boom contributors",
+  "author": "Flint contributors",
   "private": true,
   "main": "dist-electron/main.js",
   "scripts": {
@@ -47,8 +47,8 @@
   },
   "build": {
     "appId": "io.github.badaboom.drummachine",
-    "productName": "Ba-da-boom",
-    "copyright": "Copyright © Ba-da-boom contributors. AGPL-3.0-or-later.",
+    "productName": "Flint",
+    "copyright": "Copyright © Flint contributors. AGPL-3.0-or-later.",
     "directories": {
       "output": "release",
       "buildResources": "build"
@@ -89,8 +89,8 @@
           ]
         }
       ],
-      "icon": "build/icon.png",
-      "artifactName": "Ba-da-boom-Setup-${version}-x64-unsigned.${ext}"
+      "icon": "build/icon.ico",
+      "artifactName": "Flint-Setup-${version}-x64-unsigned.${ext}"
     },
     "nsis": {
       "oneClick": false,
@@ -98,22 +98,22 @@
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
-      "shortcutName": "Ba-da-boom",
-      "uninstallDisplayName": "Ba-da-boom",
+      "shortcutName": "Flint",
+      "uninstallDisplayName": "Flint",
       "license": "LICENSE",
       "deleteAppDataOnUninstall": false
     },
     "fileAssociations": [
       {
         "ext": "badaboom",
-        "name": "Ba-da-boom project",
-        "description": "Ba-da-boom project",
+        "name": "Flint project",
+        "description": "Flint project",
         "role": "Editor"
       },
       {
         "ext": "bdbeat",
-        "name": "Ba-da-boom beat",
-        "description": "Ba-da-boom shared beat",
+        "name": "Flint beat",
+        "description": "Flint shared beat",
         "role": "Viewer"
       }
     ],

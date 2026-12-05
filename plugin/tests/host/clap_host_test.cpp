@@ -24,7 +24,7 @@ void hostRequestProcess(const clap_host*) {}
 std::atomic<bool> callbackRequested{false};
 void hostRequestCallback(const clap_host*) { callbackRequested = true; }
 
-const clap_host kHost{CLAP_VERSION_INIT, nullptr, "bdb_clap_host_test", "Ba-da-boom tests", "", "1", hostGetExtension, hostRequestRestart, hostRequestProcess, hostRequestCallback};
+const clap_host kHost{CLAP_VERSION_INIT, nullptr, "bdb_clap_host_test", "Flint tests", "", "1", hostGetExtension, hostRequestRestart, hostRequestProcess, hostRequestCallback};
 
 // --- Event lists ---
 struct InEvents {
@@ -372,7 +372,7 @@ int main(int argc, char** argv) {
                 uint32_t w = 0, h = 0;
                 plugin.gui->get_size(plugin.p, &w, &h);
                 report->setProperty("editorSize", String(w) + "x" + String(h));
-                DocumentWindow window("Ba-da-boom (CLAP)", Colours::black, 0);
+                DocumentWindow window("Flint (CLAP)", Colours::black, 0);
                 window.setUsingNativeTitleBar(true);
                 window.setContentNonOwned(new Component(), false);
                 window.setSize(static_cast<int>(w), static_cast<int>(h));

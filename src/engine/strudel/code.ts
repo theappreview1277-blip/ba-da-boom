@@ -452,7 +452,7 @@ function laneCode(project: Project, track: Track, index: number, lane: Lane, nam
 export function beatToCode(project: Project, pattern: Pattern): string {
   const { names } = codeSounds(project);
   const nameOf = new Map(names.map((n) => [n.track, n.name]));
-  const lines = [`// ${pattern.name} from ${project.name || 'Ba-da-boom'}, ${num(project.bpm)} BPM. Each line is one track; press Play code to hear it.`];
+  const lines = [`// ${pattern.name} from ${project.name || 'Flint'}, ${num(project.bpm)} BPM. Each line is one track; press Play code to hear it.`];
   project.tracks.forEach((t, i) => {
     const lane = pattern.lanes[t.id];
     if (!lane) return;

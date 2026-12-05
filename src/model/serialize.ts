@@ -146,11 +146,11 @@ export function parseProject(text: string): Project {
     throw new ProjectFormatError('This file is not valid JSON.');
   }
   const p = obj(raw);
-  if (p.format !== PROJECT_FORMAT) throw new ProjectFormatError('This is not a Ba-da-boom project file.');
+  if (p.format !== PROJECT_FORMAT) throw new ProjectFormatError('This is not a Flint project file.');
   const version = typeof p.version === 'number' ? p.version : 0;
   if (version > PROJECT_FORMAT_VERSION) {
     throw new ProjectFormatError(
-      `This project was saved by a newer version of Ba-da-boom (format ${version}). Please update the app to open it.`,
+      `This project was saved by a newer version of Flint (format ${version}). Please update the app to open it.`,
     );
   }
   // Migrations from older formats go here, keyed on `version`.

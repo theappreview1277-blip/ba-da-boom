@@ -12,7 +12,7 @@ import { createServer } from 'node:http';
 import { join } from 'node:path';
 import { launchApp, newProfile, suite } from './lib.mjs';
 
-const exe = process.env.ELECTRON_EXE || join(process.env.LOCALAPPDATA ?? '', 'Programs', 'Ba-da-boom', 'Ba-da-boom.exe');
+const exe = process.env.ELECTRON_EXE || join(process.env.LOCALAPPDATA ?? '', 'Programs', 'Flint', 'Flint.exe');
 process.env.ELECTRON_EXE = exe;
 const t = suite('Real update');
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -25,9 +25,9 @@ const installedVersion = () => {
     return '';
   }
 };
-/** Ba-da-boom processes not started by this test (none of our test profiles on the command line). */
+/** Flint processes not started by this test (none of our test profiles on the command line). */
 const otherApps = () =>
-  ps(`Get-CimInstance Win32_Process -Filter "Name='Ba-da-boom.exe'" | Where-Object { $_.CommandLine -notlike '*bdb-test-*' -and $_.CommandLine -notlike '*--type=*' } | ForEach-Object { $_.ProcessId }`)
+  ps(`Get-CimInstance Win32_Process -Filter "Name='Flint.exe'" | Where-Object { $_.CommandLine -notlike '*bdb-test-*' -and $_.CommandLine -notlike '*--type=*' } | ForEach-Object { $_.ProcessId }`)
     .split(/\s+/)
     .filter(Boolean);
 
@@ -37,8 +37,8 @@ async function main() {
   const current = pkg.version;
   const [a, b, c] = current.split('.').map(Number);
   const next = `${a}.${b}.${c + 1}`;
-  const original = readdirSync('release').find((f) => f === `Ba-da-boom-Setup-${current}-x64-unsigned.exe`);
-  if (!original) throw new Error(`release\\Ba-da-boom-Setup-${current}-x64-unsigned.exe not found; run scripts\\windows-test.cmd first`);
+  const original = readdirSync('release').find((f) => f === `Flint-Setup-${current}-x64-unsigned.exe`);
+  if (!original) throw new Error(`release\\Flint-Setup-${current}-x64-unsigned.exe not found; run scripts\\windows-test.cmd first`);
   t.check(`the installed app is version ${current}`, installedVersion() === current, installedVersion());
 
   // 1. The "new release": the same build, numbered as the next version.
@@ -78,9 +78,9 @@ async function main() {
     for (let i = 0; i < 30 && !(restarted = otherApps()).length; i++) await sleep(1000);
     t.check('the updated app starts again by itself', restarted.length > 0);
     // Close it like a user would, so it shuts down normally.
-    spawnSync('taskkill', ['/IM', 'Ba-da-boom.exe'], { stdio: 'ignore' });
+    spawnSync('taskkill', ['/IM', 'Flint.exe'], { stdio: 'ignore' });
     for (let i = 0; i < 20 && otherApps().length; i++) await sleep(500);
-    if (otherApps().length) spawnSync('taskkill', ['/IM', 'Ba-da-boom.exe', '/T', '/F'], { stdio: 'ignore' });
+    if (otherApps().length) spawnSync('taskkill', ['/IM', 'Flint.exe', '/T', '/F'], { stdio: 'ignore' });
 
     // 4. The new version runs and reports its number.
     const second = await launchApp(newProfile(), [], { BDB_UPDATE_URL: url, BDB_UPDATE_DELAY: '600000' });

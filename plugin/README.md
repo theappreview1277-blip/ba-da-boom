@@ -1,6 +1,6 @@
-# Ba-da-boom as a VST3 and CLAP plugin
+# Flint as a VST3 and CLAP plugin
 
-The plugin plays a Ba-da-boom beat inside a DAW, in time with the DAW's transport, and
+The plugin plays a Flint beat inside a DAW, in time with the DAW's transport, and
 shows the app's own screen as its editor.
 
 ## How it fits together

@@ -165,7 +165,7 @@ async function downloadKit(name: string): Promise<KitResult> {
     }
   };
   await Promise.all(Array.from({ length: 6 }, worker));
-  if (!samples.length) throw new Error(`Could not get ${name}${local ? ' (the Ba-da-boom app is not installed).' : '. Check the internet connection and try again.'}`);
+  if (!samples.length) throw new Error(`Could not get ${name}${local ? ' (the Flint app is not installed).' : '. Check the internet connection and try again.'}`);
   await call('kitRemember', { kit: name, files: remember }).catch(() => {});
   samples.sort((a, b) => a.sound.localeCompare(b.sound) || a.index - b.index);
   return { kit: name, sounds: kitCounts()[name], samples, failed, downloaded: fetched };

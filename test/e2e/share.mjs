@@ -214,7 +214,7 @@ export async function run(t) {
     await cards().filter({ hasText: 'Empty' }).first().click();
     await win.click('.modal button:has-text("Don\'t save")').catch(() => {});
     await sleep(300);
-    // Windows starts the app as: Ba-da-boom.exe -- "<link>" (build/installer.nsh).
+    // Windows starts the app as: Flint.exe -- "<link>" (build/installer.nsh).
     const handed = await secondLaunch(profile, '--', `badaboom://beat/${code}`);
     await win.waitForFunction((bpm) => window.__engine['project'].bpm === bpm, JSON.parse(sent).bpm, { timeout: 10000 }).catch(() => {});
     t.check('a clicked badaboom:// link opens the beat in the open window (the second copy closes)', handed && same(await serial(), sent));

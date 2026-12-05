@@ -35,13 +35,13 @@ export function noticesPlugin(extraRoots: string[] = []): Plugin {
         })
         .sort((a, b) => a.name.localeCompare(b.name));
       const header = [
-        'Ba-da-boom third-party notices',
+        'Flint third-party notices',
         '',
-        'Ba-da-boom is licensed under the GNU Affero General Public License v3.0 or later.',
+        'Flint is licensed under the GNU Affero General Public License v3.0 or later.',
         'Complete corresponding source: https://github.com/theappreview1277-blip/ba-da-boom',
         '',
         'Strudel (https://strudel.cc, source: https://codeberg.org/uzu/strudel) is by the Strudel',
-        'contributors and is licensed under AGPL-3.0-or-later. Ba-da-boom bundles it unmodified.',
+        'contributors and is licensed under AGPL-3.0-or-later. Flint bundles it unmodified.',
         '',
         'Drum machine kits: the kits in the Kit menu are the ones Strudel offers, from',
         'tidal-drum-machines (https://github.com/ritchse/tidal-drum-machines, file list via',

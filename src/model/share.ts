@@ -119,7 +119,7 @@ export const beatLink = (code: string) => BEAT_LINK + code;
 /** The project in a beat code, and the drum machine kits its sounds come from. Throws ProjectFormatError. */
 export async function decodeBeat(text: string): Promise<{ project: Project; kits: string[] }> {
   const candidates = beatCodeCandidates(text);
-  if (!candidates.length) throw new ProjectFormatError('That is not a Ba-da-boom beat code. A code starts with BDB1-.');
+  if (!candidates.length) throw new ProjectFormatError('That is not a Flint beat code. A code starts with BDB1-.');
   let error: unknown = null;
   for (const code of candidates) {
     let bytes: Uint8Array;

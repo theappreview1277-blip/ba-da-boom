@@ -1,4 +1,4 @@
-# Ba-da-boom as a VST3 and CLAP plugin.
+# Flint as a VST3 and CLAP plugin.
 # The core (play model, scheduling, sound engine) is plain C++ so it can be tested on its own;
 # the plugin wraps it with JUCE (AGPLv3) and clap-juce-extensions (MIT).
 cmake_minimum_required(VERSION 3.22)
@@ -56,11 +56,14 @@ if(BDB_PLUGIN)
   add_dependencies(bdb_ui_data bdb_ui_zip)
 
   juce_add_plugin(Badaboom
-    PRODUCT_NAME "Ba-da-boom"
-    COMPANY_NAME "Ba-da-boom"
+    PRODUCT_NAME "Flint"
+    COMPANY_NAME "Flint"
     BUNDLE_ID com.badaboom.plugin
     PLUGIN_MANUFACTURER_CODE Bdbm
     PLUGIN_CODE Bdb1
+    # The codes and ids above are from when the plugin was called Ba-da-boom. Keep them: DAWs find
+    # the plugin in saved projects by them.
+    ICON_BIG "${CMAKE_CURRENT_SOURCE_DIR}/../build/icon.png"
     VERSION ${PROJECT_VERSION}
     FORMATS VST3 Standalone
     IS_SYNTH TRUE
