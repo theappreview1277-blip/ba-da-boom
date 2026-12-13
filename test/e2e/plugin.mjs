@@ -406,11 +406,11 @@ export async function run(t, { limitDb = Number(process.env.BDB_PARITY_DB ?? -50
       put('readme.txt', 'not a sample');
       put('.hidden/Secret.wav', testWav(500));
       writeFileSync(join(hostDir, 'outside.wav'), testWav(330));
-      // On Windows the plugin uses the real app folder: keep its settings as they were, and
-      // forget the Casio download so it is downloaded again.
+      // On Windows the plugin uses the real app folder: start from no settings (the user's own
+      // sample folders would be listed first) and no Casio download, and put both back afterwards.
       const appDir = process.platform === 'win32' ? join(process.env.APPDATA ?? '', 'Ba-da-boom') : null;
       const keep = appDir ? [join(appDir, 'plugin-settings.json'), join(appDir, 'kits', 'CasioVL1.json')].map((f) => ({ f, text: existsSync(f) ? readFileSync(f) : null })) : [];
-      for (const k of keep.slice(1)) rmSync(k.f, { force: true });
+      for (const k of keep) rmSync(k.f, { force: true });
       const screenEnv = {
         BDB_PLUGIN_TEST_SCRIPT: join(REPO, 'test', 'e2e', 'plugin-screen.js'),
         BDB_PLUGIN_TEST_OUT: reportFile,
