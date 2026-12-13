@@ -531,6 +531,7 @@ export async function run(t, { limitDb = Number(process.env.BDB_PARITY_DB ?? -50
       t.check('played by a CLAP host, it sounds the same as the VST3 (and the app)', clap[0].length === vst[0].length && same < -100, `${same.toFixed(1)} dB over ${clap[0].length} frames`);
       t.check('in CLAP: every hit goes out as a note, and each is let go', ch.noteOns >= 70 && ch.noteOns === ch.noteOffs, `${ch.noteOns} on, ${ch.noteOffs} off`);
       t.check('in CLAP: saved and loaded again, it plays the same, in other block sizes too', ch.stateLoaded && ch.projectKept && ch.reloadResidualDb < -100 && ch.oddBlockResidualDb < -100, `${ch.reloadResidualDb?.toFixed(1)} / ${ch.oddBlockResidualDb?.toFixed(1)} dB`);
+      t.check('in CLAP: a host that passes only the main output, or no transport, plays the same mix without crashing', ch.mainOnlyResidualDb < -100 && ch.noTransportSurvived === true, `${ch.mainOnlyResidualDb?.toFixed(1)} dB`);
       t.check('in CLAP: at 96 kHz it plays every hit at the same level', ch.hiRateNoteOns === ch.noteOns && Math.abs(ch.hiRateEnergy / rms(vst[0]) - 1) < 0.05, `${ch.hiRateNoteOns} hits, rms ${ch.hiRateEnergy} vs ${rms(vst[0])}`);
       t.check('in CLAP: added to a track with nothing saved, it plays the new-project beat', ch.freshEnergy > 0.01, `rms ${ch.freshEnergy}`);
       t.check('in CLAP: the host can mute track 1', ch.muteParamFound && ch.track1Energy > 0.001 && ch.mutedTrack1Energy === 0, `${ch.track1Energy} -> ${ch.mutedTrack1Energy}`);

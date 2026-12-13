@@ -207,6 +207,8 @@ void Processor::processBlock(juce::AudioBuffer<float>& buffer, juce::MidiBuffer&
     float* tracks[2 * kMaxTracks] = {};
     for (int i = 0; i < kMaxTracks && i + 1 < getBusCount(false); i++) {
         if (!getBus(false, i + 1)->isEnabled()) continue;
+        // Some CLAP hosts pass fewer output ports than the plugin declares; the buffer then ends early.
+        if (getChannelIndexInProcessBlockBuffer(false, i + 1, 1) >= buffer.getNumChannels()) break;
         auto b = getBusBuffer(buffer, false, i + 1);
         if (b.getNumChannels() < 2) continue;
         tracks[2 * i] = b.getWritePointer(0);
