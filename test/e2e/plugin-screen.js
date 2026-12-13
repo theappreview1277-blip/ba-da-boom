@@ -35,7 +35,8 @@
       window.__JUCE__.backend.addEventListener('bdbState', () => early++);
       const ask = performance.now();
       const first = await send('getState', {});
-      report.checks.getStateMs = Math.round(performance.now() - ask);
+      // The first answer also waits for the web view to finish starting the screen (busy-PC noise).
+      report.checks.getStateFirstMs = Math.round(performance.now() - ask);
       report.checks.hostProjectBpm = first?.result?.project ? JSON.parse(first.result.project).bpm : null;
       report.notes.push(`getState answered at ${ms()} ms`);
       const ready = await until(() => window.__engine && document.querySelector('[data-cell="t1:0"]') && !document.querySelector('.topbar button.play[disabled]'), 30000);
@@ -46,6 +47,10 @@
         return;
       }
       await sleep(1000);
+      // How quickly the plugin answers a whole project, once the screen is up.
+      const again = performance.now();
+      await send('getState', {});
+      report.checks.getStateMs = Math.round(performance.now() - again);
       const e = window.__engine;
       let states = 0;
       window.__JUCE__.backend.addEventListener('bdbState', () => states++);

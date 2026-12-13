@@ -165,8 +165,9 @@ struct Rendered {
     int noteOns = 0, noteOffs = 0;
 };
 
-/** Plays `seconds` from beat 0 in blocks of `block`, with `params` set at the start. */
-Rendered render(Instance& in, double rate, double bpm, double seconds, int block, std::vector<std::pair<clap_id, double>> params = {}) {
+/** Plays `seconds` from beat 0 in blocks of `block`, with `params` set at the start.
+    `ports` limits the output ports passed and `transport` false passes none, as some hosts do. */
+Rendered render(Instance& in, double rate, double bpm, double seconds, int block, std::vector<std::pair<clap_id, double>> params = {}, size_t ports = SIZE_MAX, bool transport = true) {
     const int total = static_cast<int>(seconds * rate);
     std::vector<std::vector<float>> storage;
     std::vector<std::vector<float*>> ptrs(in.outChannels.size());
@@ -212,9 +213,9 @@ Rendered render(Instance& in, double rate, double bpm, double seconds, int block
         clap_process pr{};
         pr.steady_time = frame;
         pr.frames_count = static_cast<uint32_t>(n);
-        pr.transport = &t;
+        pr.transport = transport ? &t : nullptr;
         pr.audio_outputs = outs.data();
-        pr.audio_outputs_count = static_cast<uint32_t>(outs.size());
+        pr.audio_outputs_count = static_cast<uint32_t>(std::min(ports, outs.size()));
         pr.in_events = &ev.list;
         pr.out_events = &out.list;
         in.p->process(in.p, &pr);
@@ -335,6 +336,16 @@ int main(int argc, char** argv) {
             odd.activate(rate, 1024);
             const auto b = render(odd, rate, bpm, seconds, 997);
             report->setProperty("oddBlockResidualDb", residualDb(a.mix, b.mix));
+        }
+        {
+            // A host that passes only the main output (Kore did) gets the same mix, and no crash.
+            Instance mainOnly(factory, desc->id);
+            mainOnly.load(saved);
+            mainOnly.activate(rate, block);
+            const auto b = render(mainOnly, rate, bpm, seconds, block, {}, 1);
+            report->setProperty("mainOnlyResidualDb", residualDb(a.mix, b.mix));
+            render(mainOnly, rate, bpm, seconds, block, {}, 1, false);  // no transport: must not crash
+            report->setProperty("noTransportSurvived", true);
         }
         {
             // At 96 kHz it is the same beat, louder than silence and with every hit.

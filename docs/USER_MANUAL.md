@@ -1,12 +1,12 @@
 # Flint User Manual
 
-For version 0.1.8. An editable copy of this manual is kept as a Claude doc; this file is the copy that ships with the source.
+For version 0.1.9. An editable copy of this manual is kept as a Claude doc; this file is the copy that ships with the source.
 
 **Contents:** [1. Welcome](#1-welcome) · [2. Getting started](#2-getting-started) · [3. Making beats](#3-making-beats) · [4. Sounds](#4-sounds) · [5. Beat tools](#5-beat-tools) · [6. Playing live](#6-playing-live) · [7. Saving, exporting, sharing and updates](#7-saving-exporting-sharing-and-updates) · [8. The VST3 and CLAP plugin](#8-the-vst3-and-clap-plugin) · [9. How-tos](#9-how-tos) · [10. Keyboard shortcuts and troubleshooting](#10-keyboard-shortcuts-and-troubleshooting) · [11. Glossary](#11-glossary) · [12. Index](#12-index)
 
 ## 1. Welcome
 
-Flint is a drum machine for Windows: pick a beat, press Space to play it, then make it yours. This manual covers version 0.1.8. Flint was called Ba-da-boom before 0.1.8; projects, beats, settings and sounds from then open as before.
+Flint is a drum machine for Windows: pick a beat, press Space to play it, then make it yours. This manual covers version 0.1.9. Flint was called Ba-da-boom before 0.1.8; projects, beats, settings and sounds from then open as before.
 
 What it can do:
 
@@ -26,7 +26,7 @@ Tip: rest the mouse on almost any button or slider in the app and a short note p
 
 ### Installing
 
-Download `Flint-Setup-0.1.8-x64-unsigned.exe` from the [releases page](https://github.com/theappreview1277-blip/ba-da-boom/releases/latest) and double-click it. It installs for your Windows user only and needs no administrator rights. The app goes in `%LOCALAPPDATA%\Programs\Flint` (a copy updated from Ba-da-boom stays in `%LOCALAPPDATA%\Programs\Ba-da-boom`), and the VST3 and CLAP plugins go where your music software looks for them. Start Flint from the Start menu. The installer also lets Windows open .badaboom projects, .bdbeat beat files and badaboom:// beat links in the app.
+Download `Flint-Setup-0.1.9-x64-unsigned.exe` from the [releases page](https://github.com/theappreview1277-blip/ba-da-boom/releases/latest) and double-click it. It installs for your Windows user only and needs no administrator rights. The app goes in `%LOCALAPPDATA%\Programs\Flint` (a copy updated from Ba-da-boom stays in `%LOCALAPPDATA%\Programs\Ba-da-boom`), and the VST3 and CLAP plugins go where your music software looks for them. Start Flint from the Start menu. The installer also lets Windows open .badaboom projects, .bdbeat beat files and badaboom:// beat links in the app.
 
 The installer is not code-signed yet, so Windows may show "Windows protected your PC". Click **More info**, then **Run anyway**. This only happens the first time.
 

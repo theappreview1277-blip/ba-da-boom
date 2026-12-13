@@ -406,11 +406,11 @@ export async function run(t, { limitDb = Number(process.env.BDB_PARITY_DB ?? -50
       put('readme.txt', 'not a sample');
       put('.hidden/Secret.wav', testWav(500));
       writeFileSync(join(hostDir, 'outside.wav'), testWav(330));
-      // On Windows the plugin uses the real app folder: keep its settings as they were, and
-      // forget the Casio download so it is downloaded again.
+      // On Windows the plugin uses the real app folder: start from no settings (the user's own
+      // sample folders would be listed first) and no Casio download, and put both back afterwards.
       const appDir = process.platform === 'win32' ? join(process.env.APPDATA ?? '', 'Ba-da-boom') : null;
       const keep = appDir ? [join(appDir, 'plugin-settings.json'), join(appDir, 'kits', 'CasioVL1.json')].map((f) => ({ f, text: existsSync(f) ? readFileSync(f) : null })) : [];
-      for (const k of keep.slice(1)) rmSync(k.f, { force: true });
+      for (const k of keep) rmSync(k.f, { force: true });
       const screenEnv = {
         BDB_PLUGIN_TEST_SCRIPT: join(REPO, 'test', 'e2e', 'plugin-screen.js'),
         BDB_PLUGIN_TEST_OUT: reportFile,
@@ -483,7 +483,7 @@ export async function run(t, { limitDb = Number(process.env.BDB_PARITY_DB ?? -50
         t.check('the screen shows its project and the plugin plays it', c.bpmShown === c.pluginBpm && c.trackNames?.startsWith('Kick|'), `${c.bpmShown} / ${c.pluginBpm}`);
       }
       t.check('Play on the screen previews the beat in the plugin, with the playhead and meters moving', c.playing && c.playheadDrawn > 0 && c.cycleMoved > 0.2 && c.metersMoved > 0.01 && c.stopped, JSON.stringify({ p: c.playing, h: c.playheadDrawn, c: c.cycleMoved, m: c.metersMoved, s: c.stopped }));
-      t.check('the plugin answers the screen at once, even with a whole project', c.getStateMs < 250, `${c.getStateMs} ms`);
+      t.check('the plugin answers the screen at once, even with a whole project', c.getStateMs < 250, `${c.getStateMs} ms (first, while the screen starts: ${c.getStateFirstMs} ms)`);
       t.check('the plugin reports what it plays to the screen, about 30 times a second', c.stateEvents >= 20, `${c.stateEvents} a second`);
       if (!(c.stateEvents >= 20)) {
         // The plugin's trace: how long its answers and files took, and how often its status timer ran.
@@ -531,6 +531,7 @@ export async function run(t, { limitDb = Number(process.env.BDB_PARITY_DB ?? -50
       t.check('played by a CLAP host, it sounds the same as the VST3 (and the app)', clap[0].length === vst[0].length && same < -100, `${same.toFixed(1)} dB over ${clap[0].length} frames`);
       t.check('in CLAP: every hit goes out as a note, and each is let go', ch.noteOns >= 70 && ch.noteOns === ch.noteOffs, `${ch.noteOns} on, ${ch.noteOffs} off`);
       t.check('in CLAP: saved and loaded again, it plays the same, in other block sizes too', ch.stateLoaded && ch.projectKept && ch.reloadResidualDb < -100 && ch.oddBlockResidualDb < -100, `${ch.reloadResidualDb?.toFixed(1)} / ${ch.oddBlockResidualDb?.toFixed(1)} dB`);
+      t.check('in CLAP: a host that passes only the main output, or no transport, plays the same mix without crashing', ch.mainOnlyResidualDb < -100 && ch.noTransportSurvived === true, `${ch.mainOnlyResidualDb?.toFixed(1)} dB`);
       t.check('in CLAP: at 96 kHz it plays every hit at the same level', ch.hiRateNoteOns === ch.noteOns && Math.abs(ch.hiRateEnergy / rms(vst[0]) - 1) < 0.05, `${ch.hiRateNoteOns} hits, rms ${ch.hiRateEnergy} vs ${rms(vst[0])}`);
       t.check('in CLAP: added to a track with nothing saved, it plays the new-project beat', ch.freshEnergy > 0.01, `rms ${ch.freshEnergy}`);
       t.check('in CLAP: the host can mute track 1', ch.muteParamFound && ch.track1Energy > 0.001 && ch.mutedTrack1Energy === 0, `${ch.track1Energy} -> ${ch.mutedTrack1Energy}`);
